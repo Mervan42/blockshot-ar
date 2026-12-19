@@ -1,6 +1,6 @@
 // Blockshot AR – Offline-Cache: Spiel + Bibliotheken bleiben nach dem ersten Start gespeichert
-const CACHE = 'blockshot-v5';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './datenschutz.html', './fonts/rubik-latin-400-normal.woff2', './fonts/rubik-latin-600-normal.woff2', './fonts/rubik-latin-800-normal.woff2', './fonts/russo-one-latin-400-normal.woff2'];
+const CACHE = 'blockshot-v6';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './datenschutz.html', './fonts/rubik-latin-400-normal.woff2', './fonts/rubik-latin-600-normal.woff2', './fonts/rubik-latin-800-normal.woff2', './fonts/black-ops-one-latin-400-normal.woff2'];
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com|storage\.googleapis\.com|tfhub\.dev|www\.kaggle\.com)\//;
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

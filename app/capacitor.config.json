@@ -2,6 +2,6 @@
   "appId": "de.clickpeak.blockshot",
   "appName": "Blockshot AR",
   "webDir": "www",
-  "android": { "backgroundColor": "#1630e6" },
-  "ios": { "backgroundColor": "#1630e6", "contentInset": "never" }
+  "android": { "backgroundColor": "#2a331b" },
+  "ios": { "backgroundColor": "#2a331b", "contentInset": "never" }
 }
