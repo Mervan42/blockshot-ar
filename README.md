@@ -16,3 +16,19 @@ Realistische, runde 3D-Waffen (Pistole, MP, Schrotflinte, Scharfschützengewehr)
 Für Duell und Team: ein Handy erstellt einen Raum, das andere scannt den QR-Code. Am besten beide im selben WLAN.
 
 Genutzte Bibliotheken (per CDN): three.js 0.187, TensorFlow.js 4.22 + COCO-SSD 2.2.3, PeerJS 1.5.5, qrcodejs 1.0.0.
+
+## Als App
+
+**Web-App (sofort):** Link im Handy öffnen → im Menü „Als App installieren“ (Android) bzw. Teilen › „Zum Home-Bildschirm“ (iPhone). Läuft dann im Vollbild, mit eigenem Icon und Offline-Cache.
+
+**Android-App (APK):** Wird bei jedem Push automatisch von GitHub Actions gebaut (`.github/workflows/android-app.yml`) und unter *Releases › app-latest* als `Blockshot-AR.apk` abgelegt.
+
+**Selbst bauen** (Ordner `app/`, Capacitor 9):
+```
+cd app
+npm install
+npm run sync          # kopiert index.html + Bibliotheken nach app/www
+npx cap open android  # Android Studio
+npx cap open ios      # Xcode (nur am Mac, Apple-Entwicklerkonto zum Installieren)
+```
+App-ID: `de.clickpeak.blockshot` · Querformat · Kamera- und Bewegungs-Berechtigung sind eingetragen.
