@@ -24,7 +24,8 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
+      - name: Android-SDK (auf dem GitHub-Rechner vorinstalliert)
+        run: echo "sdk.dir=$ANDROID_HOME" > app/android/local.properties && yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
 
       - name: Spiel und Bibliotheken in die App kopieren
         working-directory: app
