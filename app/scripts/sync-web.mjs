@@ -31,6 +31,13 @@ for (const f of ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) {
   if (existsSync(src)) copyFileSync(src, join(www, 'icons', f));
 }
 
+// Datenschutz-Seite, Schriften und (falls vorhanden) KI-Modell mitnehmen
+import { cpSync } from 'node:fs';
+copyFileSync(join(root, 'datenschutz.html'), join(www, 'datenschutz.html'));
+cpSync(join(root, 'fonts'), join(www, 'fonts'), { recursive: true });
+if (existsSync(join(root, 'models'))) cpSync(join(root, 'models'), join(www, 'models'), { recursive: true });
+else console.warn('Hinweis: KI-Modell fehlt lokal (node scripts/fetch-model.mjs) – die App lädt es dann beim ersten Duell aus dem Netz.');
+
 let html = readFileSync(join(root, 'index.html'), 'utf8');
 const swaps = [
   ['https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js', './vendor/three/three.module.js'],

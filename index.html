@@ -14,9 +14,11 @@
 <title>Blockshot AR</title>
 <meta name="claude:search" content="Ein AR-Laser-Tag-Shooter fürs Handy: Im Duell sehen sich zwei Spieler durch die Kamera, die KI legt eine Roboter-Rüstung über den Gegner. Im Team-Modus kämpfen zwei Handys gemeinsam gegen Drohnen und Boss-Drohnen, solo geht es auch. Blaues Spiel-Interface mit Waffenauswahl, Lebensbalken und Siegerbildschirm, ähnlich einem mobilen Ego-Shooter.">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Rubik;font-weight:400;src:url(fonts/rubik-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:600;src:url(fonts/rubik-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:800;src:url(fonts/rubik-latin-800-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Russo One";src:url(fonts/russo-one-latin-400-normal.woff2) format("woff2");font-display:swap}
 :root{--blue:#1630e6;--blue2:#0b1a8f;--ink:#fff;--orange:#ff7a1a;--red:#ff2e43;--green:#39e07a;--dark:#070b24;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:var(--dark);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;touch-action:none}
@@ -29,7 +31,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .screen.on{display:flex}
 .ui{background:radial-gradient(120% 90% at 70% 10%,#3550ff 0%,var(--blue) 40%,var(--blue2) 100%)}
 body.cam .ui{background:linear-gradient(160deg,rgba(53,80,255,.62),rgba(22,48,230,.55) 45%,rgba(11,26,143,.72));-webkit-backdrop-filter:blur(7px) saturate(1.2);backdrop-filter:blur(7px) saturate(1.2)}
-#ctl{display:none!important}
+#ctl.left{right:auto;left:max(14px,env(safe-area-inset-left));flex-direction:row-reverse}
+#game.lefty #ammo{left:auto;right:max(14px,env(safe-area-inset-right));text-align:right}
+#game.lefty #hint{left:auto;right:max(12px,env(safe-area-inset-right));text-align:right!important}
 #hint{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(86px,calc(env(safe-area-inset-bottom) + 76px));text-align:left!important;background:rgba(0,0,0,.55);padding:8px 14px;border-radius:12px;font:600 13px Rubik,sans-serif;text-align:center;max-width:min(46vw,360px);transition:opacity .6s}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -37,9 +41,24 @@ body.cam .ui{background:linear-gradient(160deg,rgba(53,80,255,.62),rgba(22,48,23
 </head>
 <body>
 <video id="cam" playsinline muted autoplay></video>
+<style>
+#turn{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(120% 90% at 70% 10%,#3550ff,#1630e6 45%,#0b1a8f)}
+#turn .ph{width:64px;height:110px;border:5px solid #fff;border-radius:14px;animation:tilt 2.2s ease-in-out infinite}
+#turn b{font:26px "Russo One",Rubik,sans-serif}
+@keyframes tilt{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){#turn{display:flex}}
+</style>
+<div id="turn" role="alert"><div class="ph"></div><b>Bitte Handy quer halten</b><span>Blockshot AR läuft nur im Querformat.</span></div>
 
 <!-- MENU -->
 <style>
+#start .consent{background:rgba(7,11,36,.45);border-radius:18px;padding:14px 16px;max-width:620px;text-align:left;font-size:15px}
+#start .consent p{margin:0 0 10px}
+.chk{display:flex;gap:12px;align-items:flex-start;font-weight:600;cursor:pointer}
+.chk input{width:26px;height:26px;flex:none;accent-color:var(--orange);margin:0}
+.chk a,.links a{color:#fff}
+button:disabled{opacity:.45;box-shadow:none}
+.links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #menu,#start{align-items:center;justify-content:safe center;gap:22px;text-align:center}
 #menu .logo,#start .logo{font-size:clamp(46px,11vw,92px);letter-spacing:.02em;text-shadow:0 6px 0 var(--blue2),0 0 40px rgba(255,255,255,.25)}
 #menu .logo b,#start .logo b{color:var(--orange);font-weight:400}
@@ -56,9 +75,12 @@ body.cam .ui{background:linear-gradient(160deg,rgba(53,80,255,.62),rgba(22,48,23
 </style>
 <section id="start" class="screen ui on">
   <h1 class="logo">BLOCK<b>SHOT</b> AR</h1>
-  <p class="tag">Echte Kamera, echte Bewegung: Du zielst, indem du das Handy bewegst. Liegt das Fadenkreuz auf dem Ziel, wird automatisch gefeuert.</p>
-  <button id="goStart" style="min-height:56px;font-size:18px;padding:0 34px">Kamera starten</button>
-  <p class="note" id="startNote">Kamera und Bewegungssensor werden nur auf deinem Handy benutzt.</p>
+  <div class="consent">
+    <p>Die Kamera ist dein Spielfeld. Das Bild bleibt auf deinem Handy: nichts wird aufgenommen, gespeichert oder hochgeladen. Die Bewegungssensoren steuern das Zielen. Mit zwei Handys werdet ihr nur über einen Vermittlungsserver verbunden, übertragen werden nur Spieldaten.</p>
+    <label class="chk"><input type="checkbox" id="okPriv"><span>Ich habe die <a href="#" id="privLink">Datenschutzhinweise</a> gelesen und bin einverstanden.</span></label>
+  </div>
+  <button id="goStart" disabled style="min-height:56px;font-size:18px;padding:0 34px">Kamera erlauben und starten</button>
+  <p class="note" id="startNote">Wir fragen dich nur dieses eine Mal.</p>
 </section>
 
 <section id="menu" class="screen ui">
@@ -71,6 +93,7 @@ body.cam .ui{background:linear-gradient(160deg,rgba(53,80,255,.62),rgba(22,48,23
     <div class="mode" tabindex="0" role="button" id="mTeam"><span class="pill">2 Handys · zusammen</span><h3>Team gegen Drohnen</h3><p>Du und dein Kollege kämpft Seite an Seite: gemeinsame Wellen, Boss-Drohnen mit geteiltem Leben, und wer fällt, wird gerettet.</p></div>
     <div class="mode" tabindex="0" role="button" id="mSolo"><span class="pill">1 Handy</span><h3>Drohnen-Jagd</h3><p>Kampfdrohnen fliegen durch deinen echten Raum. Dreh dich, ziel, überlebe die Wellen.</p></div>
   </div>
+  <div class="links"><button class="ghost" id="setB">Steuerung einstellen</button><button class="ghost" id="privB">Datenschutz</button></div>
   <div id="installBox" hidden><button class="ghost" id="installB">Als App installieren</button></div>
   <p class="note" id="secNote">Tipp: Querformat halten. Kamera braucht HTTPS.</p>
 </section>
@@ -125,6 +148,37 @@ input{background:#fff;font:800 28px "Russo One",Rubik,sans-serif;text-transform:
   <p class="note">Am zuverlässigsten, wenn beide Handys im selben WLAN sind.</p>
 </section>
 
+<!-- DATENSCHUTZ -->
+<style>
+#privacy{gap:12px}
+#privFrame{flex:1;width:100%;border:0;border-radius:18px;background:#fff;min-height:240px}
+</style>
+<section id="privacy" class="screen ui">
+  <div class="top"><button class="ghost back" id="privBack" aria-label="Zurück">‹</button><h2>Datenschutz</h2></div>
+  <iframe id="privFrame" title="Datenschutzhinweise"></iframe>
+</section>
+
+<!-- STEUERUNG -->
+<style>
+#settings{gap:14px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.sg{background:rgba(7,11,36,.45);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.sg h3{font-size:18px}
+.ro{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);cursor:pointer;font-size:15px}
+.ro:has(input:checked){background:rgba(255,122,26,.3);outline:2px solid var(--orange)}
+.ro input{width:20px;height:20px;accent-color:var(--orange);margin:0;flex:none}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:15px}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--orange);height:28px;padding:0}
+.sl output{font-weight:800}
+#setDel.sure{background:var(--red);box-shadow:0 4px 0 #9b1020}
+#settings .rowbtn{position:static}
+</style>
+<section id="settings" class="screen ui">
+  <div class="top"><button class="ghost back" id="setBack" aria-label="Zurück">‹</button><h2>Steuerung</h2></div>
+  <div class="sgrid" id="setGrid"></div>
+  <div class="rowbtn" style="justify-content:flex-start"><button class="ghost" id="setReset">Standard wiederherstellen</button><button class="ghost" id="setDel">Alle Daten löschen</button><button class="ghost" id="setPriv">Datenschutz</button></div>
+</section>
+
 <!-- GAME -->
 <style>
 #game{padding:0;background:transparent}
@@ -167,8 +221,7 @@ input{background:#fff;font:800 28px "Russo One",Rubik,sans-serif;text-transform:
     <div id="ammo"><div id="wName">Viper</div><span class="n" id="ammoN">12</span> / <span id="ammoM">12</span></div>
     <div id="ctl"><button class="cb" id="pingB">HILFE</button><button class="cb" id="scopeB">ZOOM</button><button class="cb" id="relB">NACH-<br>LADEN</button><button class="cb" id="fire">FEUER</button></div>
     <div id="msg" aria-live="polite"><div class="big" id="msgB"></div><div class="sub" id="msgS"></div></div>
-    <div id="rot">↻ Handy quer halten</div>
-    <div id="hint"></div>
+        <div id="hint"></div>
   </div>
 </section>
 
@@ -236,7 +289,7 @@ function renderWeapons(){
   });
   const sel=$('wlist').querySelector('.sel');if(sel)sel.scrollIntoView({inline:'center',block:'nearest'});
 }
-$('goStart').addEventListener('click',async()=>{unlockAudio();if(S.camTried){show('menu');return}S.camTried=true;S.camWanted=true;askGyro();$('goStart').textContent='Kamera startet …';
+$('goStart').addEventListener('click',async()=>{unlockAudio();goLandscape();if(!$('okPriv').checked)return;try{localStorage.setItem('bs_consent',JSON.stringify({v:1,t:Date.now()}))}catch(e){}if(S.camTried){show('menu');return}S.camTried=true;S.camWanted=true;askGyro();$('goStart').textContent='Kamera startet …';
   await startCam();if(camOK){show('menu');return}$('startNote').textContent=camHelp();$('goStart').textContent='Ohne Kamera weiter'});
 /* ---------- App: installieren, Bildschirm wach halten ---------- */
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -251,7 +304,40 @@ addEventListener('appinstalled',()=>{$('installBox').hidden=true});
 let wakeLock=null;async function keepAwake(on){try{if(on&&!wakeLock&&navigator.wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.running)keepAwake(true)});
 try{if(STANDALONE&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
-const pickMode=m=>{unlockAudio();if(!S.camTried){S.camTried=S.camWanted=true;askGyro();startCam()}S.mode=m;S.joining=null;renderWeapons();show('weapons')};
+/* ---------- Steuerung einstellen ---------- */
+const CFG_DEF={fire:'auto',aim:'move',reload:'tilt',zoom:'steady',help:'shake',delay:150,tilt:5,swipe:1,vol:100,vib:true,left:false};
+let CFG={...CFG_DEF};try{Object.assign(CFG,JSON.parse(localStorage.getItem('bs_cfg')||'{}'))}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem('bs_cfg',JSON.stringify(CFG))}catch(e){}};
+const OPTS=[{k:'fire',l:'Feuern',o:[['auto','Automatisch, wenn das Fadenkreuz auf dem Ziel liegt'],['tap','Auf den Bildschirm tippen'],['button','Feuer-Knopf']]},
+  {k:'aim',l:'Zielen bei Drohnen',o:[['move','Handy bewegen'],['swipe','Über den Bildschirm wischen']]},
+  {k:'reload',l:'Nachladen',o:[['tilt','Handy kurz nach unten kippen'],['auto','Nur automatisch, wenn leer'],['button','Nachlade-Knopf']]},
+  {k:'zoom',l:'Zoom beim Scharfschützen',o:[['steady','Handy ruhig halten'],['button','Zoom-Knopf']]},
+  {k:'help',l:'Hilfe rufen im Team',o:[['shake','Handy schütteln'],['button','Hilfe-Knopf']]}];
+const SLIDERS=[{k:'delay',l:'Auto-Feuer-Verzögerung',min:0,max:600,step:50,u:' ms'},{k:'tilt',l:'Kipp-Empfindlichkeit',min:1,max:10,step:1,u:''},{k:'swipe',l:'Wisch-Empfindlichkeit',min:.4,max:2.5,step:.1,u:'×'},{k:'vol',l:'Lautstärke',min:0,max:100,step:5,u:' %'}];
+const TOGGLES=[{k:'vib',l:'Vibration'},{k:'left',l:'Knöpfe links (Linkshänder)'}];
+function renderSettings(){
+  $('setGrid').innerHTML=OPTS.map(g=>`<div class="sg" role="radiogroup" aria-label="${g.l}"><h3>${g.l}</h3>${g.o.map(([v,t])=>`<label class="ro"><input type="radio" name="c_${g.k}" value="${v}"${CFG[g.k]===v?' checked':''}>${t}</label>`).join('')}</div>`).join('')
+   +`<div class="sg"><h3>Feinabstimmung</h3>${SLIDERS.map(x=>`<label class="sl"><span>${x.l}</span><output id="o_${x.k}">${CFG[x.k]}${x.u}</output><input type="range" id="c_${x.k}" min="${x.min}" max="${x.max}" step="${x.step}" value="${CFG[x.k]}"></label>`).join('')}</div>`
+   +`<div class="sg"><h3>Sonstiges</h3>${TOGGLES.map(x=>`<label class="ro"><input type="checkbox" id="c_${x.k}"${CFG[x.k]?' checked':''}>${x.l}</label>`).join('')}</div>`;
+  OPTS.forEach(g=>document.querySelectorAll(`input[name=c_${g.k}]`).forEach(i=>i.addEventListener('change',()=>{CFG[g.k]=i.value;saveCfg();sfx('click')})));
+  SLIDERS.forEach(x=>{const i=$('c_'+x.k);i.addEventListener('input',()=>{CFG[x.k]=+i.value;$('o_'+x.k).textContent=i.value+x.u;saveCfg()})});
+  TOGGLES.forEach(x=>{const i=$('c_'+x.k);i.addEventListener('change',()=>{CFG[x.k]=i.checked;saveCfg();if(x.k==='vib'&&i.checked)buzz(40)})});
+  $('setDel').classList.remove('sure');$('setDel').textContent='Alle Daten löschen'}
+function openSettings(){S.backTo=S.screen;renderSettings();show('settings')}
+function openPrivacy(){S.privBack=S.screen;$('privFrame').src='datenschutz.html';show('privacy')}
+$('setB').addEventListener('click',openSettings);$('privB').addEventListener('click',openPrivacy);$('setPriv').addEventListener('click',openPrivacy);
+$('privLink').addEventListener('click',e=>{e.preventDefault();openPrivacy()});
+$('setBack').addEventListener('click',()=>show(S.backTo||'menu'));$('privBack').addEventListener('click',()=>show(S.privBack||'menu'));
+$('setReset').addEventListener('click',()=>{CFG={...CFG_DEF};saveCfg();renderSettings();sfx('click')});
+$('setDel').addEventListener('click',()=>{const b=$('setDel');if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Wirklich alles löschen? Nochmal tippen';return}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('bs_')).forEach(k=>localStorage.removeItem(k))}catch(e){}CFG={...CFG_DEF};$('lName').value='';location.reload()});
+const useGyro=()=>gyroOK&&CFG.aim==='move';
+function goLandscape(){if(IS_APP)return;try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen&&matchMedia('(pointer:coarse)').matches)el.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
+/* Einwilligung: nur beim ersten Start fragen */
+let CONSENT=null;try{CONSENT=JSON.parse(localStorage.getItem('bs_consent')||'null')}catch(e){}
+$('okPriv').addEventListener('change',()=>{$('goStart').disabled=!$('okPriv').checked});
+if(CONSENT&&CONSENT.v===1){S.camTried=S.camWanted=true;setTimeout(()=>{if(S.screen==='start')show('menu');startCam().then(ok=>{if(!ok)$('secNote').textContent=camHelp()})},0)}
+const pickMode=m=>{unlockAudio();goLandscape();askGyro();if(!S.camTried){S.camTried=S.camWanted=true;askGyro();startCam()}S.mode=m;S.joining=null;renderWeapons();show('weapons')};
 $('mDuel').addEventListener('click',()=>pickMode('duel'));$('mTeam').addEventListener('click',()=>pickMode('team'));$('mSolo').addEventListener('click',()=>pickMode('solo'));
 ['mDuel','mTeam','mSolo'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$(i).click()}}));
 $('wNext').addEventListener('click',()=>{if(S.mode==='solo'&&!S.joining)return startSolo();lobbyReset();show('lobby');if(S.joining){$('lIn').value=S.joining;$('lJoin').click()}});
@@ -274,7 +360,7 @@ heroLoop();
 let AC=null,noiseBuf=null;
 function unlockAudio(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();noiseBuf=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(AC.state==='suspended')AC.resume()}catch(e){}}
 function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+dec)}
-function sfx(type,p=1,vol=1){if(!AC)return;const t=AC.currentTime,out=AC.createGain();out.gain.value=vol;out.connect(AC.destination);
+function sfx(type,p=1,vol=1){if(!AC)return;const t=AC.currentTime,out=AC.createGain();out.gain.value=vol*(CFG.vol/100);out.connect(AC.destination);
   if(type==='shot'||type==='boom'||type==='far'){const n=AC.createBufferSource();n.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(type==='boom'?900:3200*p,t);f.frequency.exponentialRampToValueAtTime(type==='boom'?120:300,t+.25);const g=AC.createGain();env(g,t,.003,type==='far'?.12:.6,type==='boom'?.7:.22/p+.05);n.connect(f).connect(g).connect(out);n.start(t);n.stop(t+.8);
     const o=AC.createOscillator(),og=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(type==='boom'?90:160*p,t);o.frequency.exponentialRampToValueAtTime(40,t+.18);env(og,t,.002,type==='far'?.08:.5,.2);o.connect(og).connect(out);o.start(t);o.stop(t+.3)}
   else if(type==='hit'||type==='head'){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(type==='head'?1500:1000,t);o.frequency.setValueAtTime(type==='head'?2000:1300,t+.05);env(g,t,.002,.18,.12);o.connect(g).connect(out);o.start(t);o.stop(t+.15)}
@@ -283,7 +369,7 @@ function sfx(type,p=1,vol=1){if(!AC)return;const t=AC.currentTime,out=AC.createG
   else if(type==='beep'||type==='go'){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=type==='go'?1320:660;env(g,t,.005,.16,type==='go'?.5:.18);o.connect(g).connect(out);o.start(t);o.stop(t+.55)}
   else if(type==='charge'){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(1200,t+.4);env(g,t,.05,.06,.42);o.connect(g).connect(out);o.start(t);o.stop(t+.45)}
 }
-const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const buzz=ms=>{if(!CFG.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 /* ---------- Kamera ---------- */
 const video=$('cam');let stream=null,camOK=false;
@@ -308,7 +394,8 @@ function loadModel(){
     if(!window.tf)await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
     if(!window.cocoSsd)await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
     try{await tf.setBackend('webgl')}catch(e){}await tf.ready();
-    model=await cocoSsd.load({base:'lite_mobilenet_v2'});
+    let mu;try{const r=await fetch('models/ssdlite_mobilenet_v2/model.json',{method:'HEAD'});if(r.ok)mu='models/ssdlite_mobilenet_v2/model.json'}catch(e){}
+    model=await cocoSsd.load(mu?{base:'lite_mobilenet_v2',modelUrl:mu}:{base:'lite_mobilenet_v2'});
     await model.detect(document.createElement('canvas'));
   }catch(e){model=null;console.warn('Modell nicht geladen',e)}return model})();
   return modelLoading}
@@ -372,8 +459,11 @@ const G={running:false};
 function resetStats(){G.st={shots:0,hits:0,heads:0,dmg:0,kills:0}}
 function initRun(){const w=WEAPONS[S.weapon];Object.assign(G,{running:true,hp:100,opHp:100,ammo:w.mag,reloading:0,lastShot:0,firing:false,recoil:0,flash:0,hurt:0,shake:0,zoom:1,marker:0,markerHead:false,floats:[],parts:[],tracers:[],phase:'count',phaseT:0,shield:0,lock:false,msgUntil:0});
   $('wName').textContent=w.name+' · '+w.type;$('ammoM').textContent=w.mag;keepAwake(true);R3.ok&&R3.setWeapon(S.weapon);G.pF=null;G.angV=0;G.lockT=0;
-  $('hint').textContent=gyroOK?('Handy bewegen = zielen · Fadenkreuz aufs Ziel = automatisch Feuer · Handy kurz nach unten kippen = nachladen'+(w.scope?' · ruhig halten = Zoom':'')+(S.mode==='team'?' · schütteln = Hilfe rufen':'')):(S.mode==='duel'?'Handy auf den Gegner richten · Fadenkreuz drauf = automatisch Feuer':'Wischen = umsehen · Fadenkreuz aufs Ziel = automatisch Feuer · Tippen = schießen');$('hint').style.opacity=1;G.hintUntil=performance.now()+7000;
-  $('scopeB').style.display=w.scope?'':'none';$('pingB').style.display=S.mode==='team'?'':'none';$('mate').style.display=S.mode==='team'?'':'none';G.mate={hp:100,kills:0,down:false};video.style.transform='scale(1)';updHud()}
+  {const gy=useGyro()||S.mode==='duel',h=[gy?'Handy bewegen = zielen':'Wischen = umsehen',CFG.fire==='auto'?'Fadenkreuz aufs Ziel = automatisch Feuer':CFG.fire==='tap'?'Tippen = schießen':'Feuer-Knopf = schießen',CFG.reload==='tilt'&&useGyro()?'kurz nach unten kippen = nachladen':CFG.reload==='button'?'Nachlade-Knopf':'leeres Magazin lädt automatisch nach'];
+   if(w.scope)h.push(CFG.zoom==='steady'&&useGyro()?'ruhig halten = Zoom':'Zoom-Knopf');if(S.mode==='team')h.push(CFG.help==='shake'&&gyroOK?'schütteln = Hilfe rufen':'Hilfe-Knopf');$('hint').textContent=h.join(' · ')}
+  $('fire').style.display=CFG.fire==='button'?'':'none';$('relB').style.display=CFG.reload==='button'||(!useGyro()&&CFG.reload==='tilt')?'':'none';
+  $('ctl').classList.toggle('left',CFG.left);$('game').classList.toggle('lefty',CFG.left);$('hint').style.opacity=1;G.hintUntil=performance.now()+7000;
+  $('scopeB').style.display=w.scope&&(CFG.zoom==='button'||!useGyro())?'':'none';$('pingB').style.display=S.mode==='team'&&(CFG.help==='button'||!gyroOK)?'':'none';$('mate').style.display=S.mode==='team'?'':'none';G.mate={hp:100,kills:0,down:false};video.style.transform='scale(1)';updHud()}
 function updHud(){$('hpMeT').textContent=Math.max(0,Math.round(G.hp));$('hpMeB').style.width=Math.max(0,G.hp)+'%';$('hpMeB').style.background=G.hp>50?'var(--green)':G.hp>25?'#ffc531':'var(--red)';
   $('ammoN').textContent=G.reloading?'…':G.ammo;
   if(S.mode==='duel'){$('opLbl').textContent='GEGNER';$('hpOpT').textContent=Math.max(0,Math.round(G.opHp));$('hpOpB').style.width=Math.max(0,G.opHp)+'%';$('score').textContent=`DU ${G.my} : ${G.op} GEGNER`}
@@ -431,10 +521,10 @@ function onOri(e){if(e.alpha==null&&e.beta==null)return;ori=e;gyroOK=true}
 async function askGyro(){if(S.gyroAsked)return;S.gyroAsked=true;try{const DOE=window.DeviceOrientationEvent,DME=window.DeviceMotionEvent;
   if(DOE&&typeof DOE.requestPermission==='function'){const r=await DOE.requestPermission();if(r!=='granted')return}
   addEventListener('deviceorientation',onOri);if(DME&&typeof DME.requestPermission==='function'){try{await DME.requestPermission()}catch(e){}}addEventListener('devicemotion',onMotion)}catch(e){addEventListener('deviceorientation',onOri);addEventListener('devicemotion',onMotion)}}
-function onMotion(e){const a=e.acceleration;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z);if(m>17&&S.mode==='team'&&G.running&&S.screen==='game')doPing()}
+function onMotion(e){const a=e.acceleration;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z);if(m>17&&CFG.help==='shake'&&S.mode==='team'&&G.running&&S.screen==='game')doPing()}
 const D2R=Math.PI/180;
 function camBasis(){
-  if(gyroOK&&ori){const a=(ori.alpha||0)*D2R,b=(ori.beta||0)*D2R,g=(ori.gamma||0)*D2R;
+  if(useGyro()&&ori){const a=(ori.alpha||0)*D2R,b=(ori.beta||0)*D2R,g=(ori.gamma||0)*D2R;
     const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
     // R = Rz(a)Rx(b)Ry(g)
     const R=[[ca*cg-sa*sb*sg,-sa*cb,ca*sg+sa*sb*cg],[sa*cg+ca*sb*sg,ca*cb,sa*sg-ca*sb*cg],[-cb*sg,sb,cb*cg]];
@@ -531,20 +621,20 @@ function setZoom(z){if(G.zoom===z)return;G.zoom=z;video.style.transform=`scale($
 function doPing(){const now=performance.now();if(now<(G.pingT||0))return;G.pingT=now+3000;send({t:'ping'});buzz(30);say('HILFE GERUFEN','',800)}
 function motionStep(now,dt){const w=WEAPONS[S.weapon];
   const B=camBasis(),F=B.F;if(G.pF&&dt>0){const c=Math.max(-1,Math.min(1,dot(F,G.pF)));G.angV=G.angV*.6+Math.acos(c)/dt*.4;G.pitchV=(Math.asin(Math.max(-1,Math.min(1,F[2])))-Math.asin(Math.max(-1,Math.min(1,G.pF[2]))))/dt}G.pF=F.slice();
-  if(!gyroOK)return;
-  if(G.pitchV<-3.2&&now>(G.flickCD||0)&&G.ammo<w.mag&&!G.reloading&&G.phase==='play'){G.flickCD=now+1400;reload();say('NACHLADEN','',600)}
-  if(w.scope&&G.phase==='play'){if(G.angV<.3){G.steadyT=G.steadyT||now;if(now-G.steadyT>380)setZoom(2.2)}else{G.steadyT=0;if(G.angV>1.1)setZoom(1)}}}
+  if(!useGyro())return;
+  if(CFG.reload==='tilt'&&G.pitchV<-(5.2-CFG.tilt*.4)&&now>(G.flickCD||0)&&G.ammo<w.mag&&!G.reloading&&G.phase==='play'){G.flickCD=now+1400;reload();say('NACHLADEN','',600)}
+  if(w.scope&&CFG.zoom==='steady'&&G.phase==='play'){if(G.angV<.3){G.steadyT=G.steadyT||now;if(now-G.steadyT>380)setZoom(2.2)}else{G.steadyT=0;if(G.angV>1.1)setZoom(1)}}}
 const fireB=$('fire');
 function fireDown(e){e.preventDefault();unlockAudio();G.firing=true;fireB.classList.add('on');shoot(performance.now())}
 function fireUp(){G.firing=false;fireB.classList.remove('on')}
 fireB.addEventListener('pointerdown',fireDown);addEventListener('pointerup',fireUp);addEventListener('pointercancel',fireUp);
 $('relB').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
-$('scopeB').addEventListener('pointerdown',e=>{e.preventDefault();G.zoom=G.zoom>1?1:2.2;video.style.transform=`scale(${G.zoom})`;sfx('click')});
+$('scopeB').addEventListener('pointerdown',e=>{e.preventDefault();setZoom(G.zoom>1?1:2.2)});
 $('exitB').addEventListener('click',()=>{if(S.mode!=='solo'){send({t:'bye'});setTimeout(netClose,250)}stopGame();show('menu')});
 $('pingB').addEventListener('pointerdown',e=>{e.preventDefault();doPing()});
-cv.addEventListener('pointerdown',e=>{unlockAudio();if(S.mode!=='duel'&&(!gyroOK||e.pointerType==='mouse')){drag={x:e.clientX,y:e.clientY,yaw:virt.yaw,pitch:virt.pitch,moved:false}}else{G.firing=true;shoot(performance.now())}});
-addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;virt.yaw=drag.yaw-dx/focal()*1.0;if(!gyroOK)virt.pitch=Math.max(-1.2,Math.min(1.2,drag.pitch+dy/focal()))});
-addEventListener('pointerup',()=>{if(drag&&!drag.moved&&G.running)shoot(performance.now());drag=null;G.firing=false});
+cv.addEventListener('pointerdown',e=>{unlockAudio();if(S.mode!=='duel'&&(!useGyro()||e.pointerType==='mouse')){drag={x:e.clientX,y:e.clientY,yaw:virt.yaw,pitch:virt.pitch,moved:false}}else if(CFG.fire!=='button'){G.firing=true;shoot(performance.now())}});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;virt.yaw=drag.yaw-dx/focal()*CFG.swipe;if(!useGyro())virt.pitch=Math.max(-1.2,Math.min(1.2,drag.pitch+dy/focal()*CFG.swipe))});
+addEventListener('pointerup',()=>{if(drag&&!drag.moved&&G.running&&CFG.fire!=='button')shoot(performance.now());drag=null;G.firing=false});
 addEventListener('keydown',e=>{if(S.screen!=='game')return;if(e.code==='Space'){e.preventDefault();if(!G.firing){G.firing=true;shoot(performance.now())}}if(e.key==='r'||e.key==='R')reload()});
 addEventListener('keyup',e=>{if(e.code==='Space')G.firing=false});
 
@@ -591,7 +681,7 @@ function step(now,dt){
   if(G.reloading&&now>=G.reloading){G.reloading=0;G.ammo=w.mag;updHud()}
   if(G.firing&&w.auto)shoot(now);
   motionStep(now,dt);
-  if(S.autoFire&&G.phase==='play'&&!G.down){if(aimLocked()){G.lockT=G.lockT||now;if(now-G.lockT>150)shoot(now)}else G.lockT=0}
+  if(CFG.fire==='auto'&&G.phase==='play'&&!G.down){if(aimLocked()){G.lockT=G.lockT||now;if(now-G.lockT>CFG.delay)shoot(now)}else G.lockT=0}
   if(G.hintUntil&&now>G.hintUntil){$('hint').style.opacity=0;G.hintUntil=0}
   G.recoil=Math.max(0,G.recoil-dt*(w.auto?14:6));G.flash=Math.max(0,G.flash-dt*18);G.hurt=Math.max(0,G.hurt-dt*1.6);G.shake=Math.max(0,G.shake-dt*3);G.marker=Math.max(0,G.marker-dt*4);
   if(G.msgUntil&&now>G.msgUntil)clearSay();
@@ -941,7 +1031,7 @@ function setup3D(T,RBG,RoomEnv){
 }
 
 /* Test-Zugang (für Entwickler) */
-window.BS={R3,fake:(fn,host)=>{isHost=host;conn={open:true,send:fn,close(){},on(){}}},startTeam,_aim:d=>{virt.yaw=d.yaw;virt.pitch=d.pitch},S,G,feed:feedDetections,tracks:()=>tracks,onNet,startSolo,startDuel,endGame,setModel:m=>{model=m}};
+window.BS={CFG:()=>CFG,setCfg:o=>{Object.assign(CFG,o);saveCfg()},R3,fake:(fn,host)=>{isHost=host;conn={open:true,send:fn,close(){},on(){}}},startTeam,_aim:d=>{virt.yaw=d.yaw;virt.pitch=d.pitch},S,G,feed:feedDetections,tracks:()=>tracks,onNet,startSolo,startDuel,endGame,setModel:m=>{model=m}};
 }
 </script>
 </body>

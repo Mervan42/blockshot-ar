@@ -3,7 +3,7 @@ name: Android-App bauen
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'app/**', 'icons/**', '.github/workflows/android-app.yml']
+    paths: ['index.html', 'datenschutz.html', 'fonts/**', 'app/**', 'icons/**', '.github/workflows/android-app.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+
+      - name: KI-Modell lokal ablegen (für Datenschutz und offline)
+        run: |
+          if [ ! -f models/ssdlite_mobilenet_v2/model.json ]; then
+            node app/scripts/fetch-model.mjs
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add models && git commit -m "KI-Modell lokal ablegen" && git push || echo "Modell nur für diesen Build genutzt"
+          fi
 
       - name: Android-SDK (auf dem GitHub-Rechner vorinstalliert)
         run: echo "sdk.dir=$ANDROID_HOME" > app/android/local.properties && yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true

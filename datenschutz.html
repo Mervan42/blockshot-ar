@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Datenschutz – Blockshot AR</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Rubik;font-weight:400;src:url(fonts/rubik-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Rubik;font-weight:600;src:url(fonts/rubik-latin-600-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:"Russo One";src:url(fonts/russo-one-latin-400-normal.woff2) format('woff2');font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1233);--ink:light-dark(#141833,#eef1ff);--mute:light-dark(#4a5078,#b4bbe6);--acc:#1630e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 18px 60px}
+h1{font:32px/1.1 "Russo One",Rubik,sans-serif;margin:0 0 6px}
+h2{font-size:19px;margin:28px 0 6px}
+p,li{color:var(--ink)}
+.lead{color:var(--mute);margin-top:0}
+.box{border-left:4px solid var(--acc);padding:10px 14px;background:light-dark(#eef1ff,#151b4a);border-radius:0 10px 10px 0}
+a{color:light-dark(#1630e6,#9fb0ff)}
+small{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Datenschutz</h1>
+<p class="lead">Blockshot AR · Stand: Dezember 2026</p>
+
+<div class="box"><b>Kurz gesagt:</b> Dein Kamerabild verlässt nie dein Handy. Es wird nichts aufgenommen, gespeichert oder hochgeladen. Es gibt keine Werbung, kein Tracking und keine Cookies.</div>
+
+<h2>1. Verantwortlich</h2>
+<p><!-- BITTE ERGÄNZEN: vollständige Anschrift und E-Mail-Adresse -->
+Mervan Gürpinar · Clickpeak<br>
+Straße und Hausnummer (bitte ergänzen)<br>
+Gummersbach, Deutschland<br>
+E-Mail: (bitte ergänzen)</p>
+
+<h2>2. Kamera</h2>
+<p>Das Spiel nutzt die Rückkamera deines Handys als Spielfeld. Das Bild wird nur live auf deinem Gerät angezeigt. Im Duell erkennt eine KI (TensorFlow.js, COCO-SSD) direkt auf deinem Gerät, wo sich eine Person im Bild befindet. Es werden keine Fotos oder Videos gespeichert und keine Bilder an uns oder Dritte übertragen. Du gibst die Kamera einmalig frei und kannst die Freigabe jederzeit in den Einstellungen deines Handys oder Browsers widerrufen.</p>
+
+<h2>3. Bewegungssensoren</h2>
+<p>Zum Zielen werden Lage- und Bewegungssensoren (Gyroskop, Beschleunigung) ausgelesen. Die Werte werden nur auf deinem Gerät verarbeitet und nicht gespeichert oder übertragen.</p>
+
+<h2>4. Spielen mit zwei Handys (Duell und Team)</h2>
+<p>Damit sich zwei Handys finden, wird kurz ein Vermittlungsserver von PeerJS genutzt (0.peerjs.com). Dabei werden deine IP-Adresse und eine zufällige Raum-Kennung übertragen. Danach sind die Handys direkt miteinander verbunden (WebRTC). Dein Mitspieler kann dabei technisch deine IP-Adresse sehen. Falls keine direkte Verbindung möglich ist, helfen Vermittlungs-Server (STUN/TURN, z. B. von Google und PeerJS) beim Aufbau. Übertragen werden nur Spieldaten: dein frei gewählter Spielname, Waffe, Treffer, Lebenspunkte und Punkte – niemals Kamerabilder. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (du nutzt die Funktion aktiv).</p>
+
+<h2>5. Speicherung auf deinem Gerät</h2>
+<p>Im Speicher deines Browsers bzw. der App (localStorage) werden nur gespeichert: deine Einwilligung, deine Steuerungs-Einstellungen, dein Spielname, deine zuletzt gewählte Waffe und deine Bestwerte. Diese Daten bleiben auf deinem Gerät. Unter <i>Steuerung › Alle Daten löschen</i> kannst du sie jederzeit entfernen.</p>
+
+<h2>6. Laden des Spiels</h2>
+<p>Die Web-Version liegt bei GitHub Pages (GitHub Inc., USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse in Server-Protokollen. Programm-Bibliotheken der Web-Version werden von jsDelivr und cdnjs (Cloudflare) geladen; dabei wird deine IP-Adresse an diese Anbieter übertragen. Schriften sind lokal eingebunden. Das KI-Modell wird – wenn es nicht schon im Spiel enthalten ist – von Google (storage.googleapis.com) geladen. In der Android- bzw. iPhone-App sind Bibliotheken, Schriften und KI-Modell enthalten, sodass dafür keine Verbindung zu diesen Anbietern nötig ist. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (sichere und funktionierende Bereitstellung).</p>
+
+<h2>7. Deine Rechte</h2>
+<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht, eine erteilte Einwilligung zu widerrufen. Da wir selbst keine personenbezogenen Daten von dir speichern, genügt meist das Löschen der Daten im Spiel. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Landesbeauftragten für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (ldi.nrw.de).</p>
+
+<h2>8. Kinder</h2>
+<p>Das Spiel richtet sich nicht an Kinder unter 16 Jahren. Bitte spiele nur mit Personen, die einverstanden sind, und richte die Kamera nicht auf Unbeteiligte.</p>
+
+<p><small>Bei Fragen zum Datenschutz schreib uns an die oben genannte E-Mail-Adresse.</small></p>
+</main>
+</body>
+</html>

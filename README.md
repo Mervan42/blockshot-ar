@@ -17,6 +17,12 @@ Für Duell und Team: ein Handy erstellt einen Raum, das andere scannt den QR-Cod
 
 Genutzte Bibliotheken (per CDN): three.js 0.187, TensorFlow.js 4.22 + COCO-SSD 2.2.3, PeerJS 1.5.5, qrcodejs 1.0.0.
 
+## Einstellungen & Datenschutz
+
+- Startet und läuft immer im **Querformat** (App: fest gesperrt, Browser: Hinweis zum Drehen).
+- **Steuerung einstellbar** (Menü › Steuerung): Feuern (automatisch / tippen / Knopf), Zielen (Handy bewegen / wischen), Nachladen (kippen / automatisch / Knopf), Zoom (ruhig halten / Knopf), Hilfe (schütteln / Knopf), Auto-Feuer-Verzögerung, Kipp- und Wisch-Empfindlichkeit, Lautstärke, Vibration, Linkshänder.
+- **Datenschutz:** Einwilligung beim ersten Start, Kamera wird nur einmal angefragt. Datenschutzerklärung: `datenschutz.html` (Anschrift und E-Mail noch ergänzen). Schriften und KI-Modell sind lokal eingebunden, keine Cookies, kein Tracking.
+
 ## Als App
 
 **Web-App (sofort):** Link im Handy öffnen → im Menü „Als App installieren“ (Android) bzw. Teilen › „Zum Home-Bildschirm“ (iPhone). Läuft dann im Vollbild, mit eigenem Icon und Offline-Cache.
