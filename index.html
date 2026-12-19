@@ -45,6 +45,7 @@ body.cam.ingame #live{display:none}
 #tgt{position:absolute;left:50%;top:calc(50% + 46px);transform:translateX(-50%);font:600 12px Rubik,sans-serif;letter-spacing:.08em;color:#f1eedf;text-shadow:0 1px 3px #000;pointer-events:none;display:none}
 #tgt.on{display:block}
 #tgt.lock{color:#ff5a6a}
+#net{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(92px,calc(env(safe-area-inset-top) + 82px));font:600 11px Rubik,sans-serif;letter-spacing:.05em;color:#f1eedf;background:rgba(14,18,9,.55);padding:2px 8px;border-radius:3px;pointer-events:none;display:none}
 #ctl.left{right:auto;left:max(14px,env(safe-area-inset-left));flex-direction:row-reverse}
 #game.lefty #ammo{left:auto;right:max(14px,env(safe-area-inset-right));text-align:right}
 #game.lefty #hint{left:auto;right:max(12px,env(safe-area-inset-right));text-align:right!important}
@@ -235,6 +236,7 @@ input{background:#fff;font:800 28px "Black Ops One",Rubik,sans-serif;text-transf
     <div class="hp" id="hpOp"><span id="opLbl">GEGNER</span> <span id="hpOpT">100</span><div class="b"><i id="hpOpB"></i></div></div>
     <div id="mate"></div>
     <div id="vis"></div>
+    <div id="net"></div>
     <div id="tgt"></div>
     <div id="score">0 : 0</div>
     <button id="exitB" aria-label="Spiel beenden">✕ Beenden</button>
@@ -446,32 +448,63 @@ function lstat(t,c=''){$('lStatus').textContent=t;$('lStatus').className=c}
 const modeName=m=>m==='team'?'Team gegen Drohnen':'Duell';
 function lobbyReset(){$('lCode').textContent='— — — —';$('lMatch').style.display='none';$('qr').innerHTML='';$('qr').hidden=true;$('lCopy').hidden=true;$('pHost').hidden=!!S.joining;$('lHost').textContent='Raum erstellen';lstat('');netClose();
   $('lTitle').textContent=S.joining?'Raum beitreten':S.mode==='team'?'Team-Raum':'Duell-Raum'}
-function netClose(){try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null}
+function netClose(){clearTimeout(S.jt1);clearTimeout(S.jt2);const old=conn,cs=S.cands||[],pr=peer;conn=null;peer=null;S.room=null;S.cands=[];S.relayStarted=false;S.rtt=0;cs.forEach(c=>{try{c.close()}catch(e){}});try{old&&old.close()}catch(e){}try{pr&&pr.destroy()}catch(e){}}
 function rndCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 const myName=()=>($('lName').value.trim()||'Spieler').slice(0,12);
 try{$('lName').value=localStorage.getItem('bs_name')||''}catch(e){}
 $('lName').addEventListener('input',()=>{try{localStorage.setItem('bs_name',$('lName').value.trim())}catch(e){}send({t:'name',n:myName()})});
 async function drawQR(link){const box=$('qr');box.innerHTML='';try{if(!window.QRCode)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');new QRCode(box,{text:link,width:176,height:176,colorDark:'#1a2111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});box.hidden=false}catch(e){box.hidden=true}}
-$('lHost').addEventListener('click',async()=>{unlockAudio();netClose();isHost=true;lstat('Verbinde mit Server …');
-  try{await ensurePeerLib()}catch(e){return lstat('Netzwerk-Bibliothek lädt nicht. Internet prüfen.','err')}
-  const code=rndCode();peer=new Peer(PREFIX+code);
-  peer.on('open',()=>{S.link=(location.protocol==='https:'&&!IS_APP&&!/claude|localhost/.test(location.hostname)?location.origin+location.pathname:WEB_URL)+'?raum='+code;$('lCode').textContent=code;$('lCopy').hidden=false;$('lHost').textContent='Neuer Code';drawQR(S.link);lstat('Warte auf deinen Kollegen … QR-Code scannen lassen oder Link schicken.')});
-  peer.on('connection',c=>{if(conn&&conn.open){c.close();return}conn=c;wireConn()});
-  peer.on('error',e=>{if(e.type==='unavailable-id'){$('lHost').click()}else lstat('Fehler: '+e.type,'err')});});
+/* ---------- Verbindung: erst direkt (WebRTC), sonst automatisch über Server-Relais ---------- */
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
+const BROKERS=window.BS_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+async function ensureMqtt(){if(!window.mqtt)await loadScript('https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js')}
+function makeRelay(code,host){
+  const r={open:false,kind:'relay',h:{},on(e,f){(this.h[e]=this.h[e]||[]).push(f)},emit(e,a){(this.h[e]||[]).forEach(f=>{try{f(a)}catch(x){console.error(x)}})},
+    send(m){if(this.cl&&this.open)this.cl.publish(this.out,JSON.stringify(m))},
+    close(){if(this.dead)return;this.dead=true;const cl=this.cl;try{cl&&cl.publish(this.out,'{"t":"_bye"}')}catch(e){}setTimeout(()=>{try{cl&&cl.end(true)}catch(e){}},250);if(this.open){this.open=false;this.emit('close')}}};
+  const base='blockshot-ar/v1/'+code+'/';r.in=base+(host?'g':'h');r.out=base+(host?'h':'g');
+  (async()=>{try{await ensureMqtt()}catch(e){return}let i=0;
+    const next=()=>{if(r.dead||i>=BROKERS.length)return;const cl=mqtt.connect(BROKERS[i++],{clientId:'bs_'+Math.random().toString(36).slice(2,10),clean:true,connectTimeout:5000,reconnectPeriod:2000,keepalive:20});let ok=false;
+      const t=setTimeout(()=>{if(!ok){try{cl.end(true)}catch(e){}next()}},6500);
+      cl.on('connect',()=>{if(r.dead){try{cl.end(true)}catch(e){}return}ok=true;clearTimeout(t);r.cl=cl;cl.subscribe(r.in,{qos:0},()=>cl.publish(r.out,'{"t":"_hi"}'))});
+      cl.on('message',(tp,buf)=>{if(r.dead)return;let m;try{m=JSON.parse(buf.toString())}catch(e){return}
+        if(m.t==='_hi'){if(!r.open){r.open=true;cl.publish(r.out,'{"t":"_hi"}');r.emit('open')}return}
+        if(m.t==='_bye'){if(r.open){r.open=false;r.dead=true;r.emit('close')}return}
+        if(r.open)r.emit('data',m)})};
+    next()})();
+  (S.cands=S.cands||[]).push(r);return r}
+function adopt(c){
+  c.on('open',()=>{if(conn&&conn!==c&&conn.open){if(c.kind!=='relay'){try{c.close()}catch(e){}}return}conn=c;netOK(c)});
+  c.on('data',m=>{if(c!==conn)return;S.lastRx=performance.now();if(m&&m.t==='_p'){send({t:'_q',ts:m.ts});return}if(m&&m.t==='_q'){S.rtt=Math.round(performance.now()-m.ts);updNet();return}onNet(m)});
+  c.on('close',()=>{if(c===conn)connLost()})}
+function netOK(c){clearTimeout(S.jt1);clearTimeout(S.jt2);S.lastRx=performance.now();S.rtt=0;
+  send({t:'hello',w:S.weapon,n:myName(),mode:S.mode});sfx('go');buzz(40);updNet();
+  if(G.running&&S.mode!=='solo'){say('WIEDER VERBUNDEN','',1200);return}
+  lstat('Verbunden!'+(c.kind==='relay'?' (über Server)':' (direkt)'),'ok');$('lMatch').style.display='flex';$('lStart').style.display=isHost?'':'none';$('qr').hidden=true;oppText()}
+function connLost(){conn=null;updNet();
+  if(G.running&&S.mode!=='solo')say('VERBINDUNG WEG','Wird neu aufgebaut …',0);else if(S.screen==='lobby'){lstat('Verbindung getrennt – baue neu auf …','err');$('lMatch').style.display='none'}
+  if(!S.room)return;adopt(makeRelay(S.room,isHost));
+  clearTimeout(S.jt2);S.jt2=setTimeout(()=>{if(conn&&conn.open)return;if(G.running&&S.mode!=='solo')endGame(null,'Verbindung getrennt');else if(S.screen==='lobby')lstat('Verbindung getrennt. Bitte neu verbinden.','err')},10000)}
+function updNet(){const t=conn&&conn.open?((conn.kind==='relay'?'SERVER':'DIREKT')+(S.rtt?' · '+S.rtt+' ms':'')):'';const e=$('net');if(e){e.textContent=t;e.style.display=t&&G.running&&S.mode!=='solo'?'':'none'}
+  if(S.screen==='lobby'&&conn&&conn.open&&S.rtt)lstat('Verbunden '+(conn.kind==='relay'?'über Server':'direkt')+' · '+S.rtt+' ms','ok')}
+setInterval(()=>{if(!(conn&&conn.open))return;send({t:'_p',ts:performance.now()});if(S.lastRx&&performance.now()-S.lastRx>8000){S.lastRx=0;const c=conn;if(c.kind==='relay'){c.close()}else{try{c.close()}catch(e){}if(conn===c)connLost()}}},1500);
+function hostRoom(){netClose();isHost=true;const code=rndCode();S.room=code;
+  S.link=(location.protocol==='https:'&&!IS_APP&&!/claude|localhost/.test(location.hostname)?location.origin+location.pathname:WEB_URL)+'?raum='+code;
+  $('lCode').textContent=code;$('lCopy').hidden=false;$('lHost').textContent='Neuer Code';drawQR(S.link);lstat('Warte auf deinen Kollegen … QR-Code scannen lassen oder Link schicken.');
+  adopt(makeRelay(code,true));
+  ensurePeerLib().then(()=>{if(S.room!==code)return;peer=new Peer(PREFIX+code,{config:ICE});
+    peer.on('connection',c=>{if(conn&&conn.open){c.close();return}adopt(c)});
+    peer.on('error',e=>{if(e.type==='unavailable-id'&&S.room===code)hostRoom()})}).catch(()=>{})}
+$('lHost').addEventListener('click',()=>{unlockAudio();hostRoom()});
 $('lCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(S.link);lstat('Link kopiert. Schick ihn deinem Kollegen, z. B. per WhatsApp.','ok')}catch(e){lstat('Link: '+S.link)}});
 $('lJoin').addEventListener('click',async()=>{unlockAudio();const code=$('lIn').value.trim().toUpperCase();if(code.length!==4)return lstat('Bitte 4-stelligen Code eingeben.','err');
-  netClose();isHost=false;lstat('Verbinde mit Raum '+code+' …');
-  try{await ensurePeerLib()}catch(e){return lstat('Netzwerk-Bibliothek lädt nicht. Internet prüfen.','err')}
-  const my=peer=new Peer();peer.on('open',()=>{conn=peer.connect(PREFIX+code,{reliable:true});wireConn()});
-  peer.on('error',e=>lstat(e.type==='peer-unavailable'?'Raum nicht gefunden. Code prüfen.':'Fehler: '+e.type,'err'));
-  setTimeout(()=>{if(peer===my&&!(conn&&conn.open))lstat('Keine Verbindung. Beide Handys ins selbe WLAN und nochmal versuchen.','err')},12000);});
+  netClose();isHost=false;S.room=code;lstat('Verbinde mit Raum '+code+' …');
+  const relay=()=>{if(S.relayStarted||S.room!==code||(conn&&conn.open))return;S.relayStarted=true;lstat('Direktverbindung klappt hier nicht – verbinde über Server …');adopt(makeRelay(code,false))};
+  ensurePeerLib().then(()=>{if(S.room!==code)return;peer=new Peer({config:ICE});peer.on('open',()=>{if(S.room===code)adopt(peer.connect(PREFIX+code,{reliable:true}))});peer.on('error',()=>relay())}).catch(()=>relay());
+  S.jt1=setTimeout(relay,5000);
+  S.jt2=setTimeout(()=>{if(S.room===code&&!(conn&&conn.open))lstat('Keine Verbindung. Ist der Code richtig und haben beide Handys Internet?','err')},20000);});
 $('lIn').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
 function oppText(){$('lOpp').textContent=`${S.mate}${S.mateW?' · '+WEAPONS[S.mateW].name:''} · Modus: ${modeName(S.mode)}${isHost?'':' · warte, bis der Host startet …'}`}
-function wireConn(){
-  conn.on('open',()=>{send({t:'hello',w:S.weapon,n:myName(),mode:S.mode});lstat('Verbunden!','ok');sfx('go');buzz(40);$('lMatch').style.display='flex';$('lStart').style.display=isHost?'':'none';$('qr').hidden=true;oppText()});
-  conn.on('data',onNet);
-  conn.on('close',()=>{if(G.running&&S.mode!=='solo')endGame(null,'Verbindung getrennt');else if(S.screen==='lobby'){lstat('Verbindung getrennt.','err');$('lMatch').style.display='none'}});
-}
 const send=m=>{try{conn&&conn.open&&conn.send(m)}catch(e){}};
 function startMode(){unlockAudio();if(S.mode==='team')startTeam();else startDuel()}
 $('lStart').addEventListener('click',()=>{send({t:'start',mode:S.mode});startMode()});
@@ -482,7 +515,7 @@ function resize(){DPR=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeig
 addEventListener('resize',resize);resize();
 const G={running:false};
 function resetStats(){G.st={shots:0,hits:0,heads:0,dmg:0,kills:0}}
-function initRun(){document.body.classList.add('ingame');G.exposed=false;G.seeing=null;setTimeout(updVis,0);$('tgt').className='';const w=WEAPONS[S.weapon];Object.assign(G,{running:true,hp:100,opHp:100,ammo:w.mag,reloading:0,lastShot:0,firing:false,recoil:0,flash:0,hurt:0,shake:0,zoom:1,marker:0,markerHead:false,floats:[],parts:[],tracers:[],phase:'count',phaseT:0,shield:0,lock:false,msgUntil:0});
+function initRun(){setTimeout(updNet,0);document.body.classList.add('ingame');G.exposed=false;G.seeing=null;setTimeout(updVis,0);$('tgt').className='';const w=WEAPONS[S.weapon];Object.assign(G,{running:true,hp:100,opHp:100,ammo:w.mag,reloading:0,lastShot:0,firing:false,recoil:0,flash:0,hurt:0,shake:0,zoom:1,marker:0,markerHead:false,floats:[],parts:[],tracers:[],phase:'count',phaseT:0,shield:0,lock:false,msgUntil:0});
   $('wName').textContent=w.name+' · '+w.type;$('ammoM').textContent=w.mag;keepAwake(true);R3.ok&&R3.setWeapon(S.weapon);G.pF=null;G.angV=0;G.lockT=0;
   {const gy=useGyro()||S.mode==='duel',h=[gy?'Handy bewegen = zielen':'Wischen = umsehen',CFG.fire==='auto'?'Fadenkreuz aufs Ziel = automatisch Feuer':CFG.fire==='tap'?'Tippen = schießen':'Feuer-Knopf = schießen',CFG.reload==='tilt'&&useGyro()?'kurz nach unten kippen = nachladen':CFG.reload==='button'?'Nachlade-Knopf':'leeres Magazin lädt automatisch nach'];
    if(w.scope)h.push(CFG.zoom==='steady'&&useGyro()?'ruhig halten = Zoom':'Zoom-Knopf');if(S.mode==='duel')h.push('getroffen wird nur, wer sich zeigt');if(S.mode==='team')h.push(CFG.help==='shake'&&gyroOK?'schütteln = Hilfe rufen':'Hilfe-Knopf');$('hint').textContent=h.join(' · ')}

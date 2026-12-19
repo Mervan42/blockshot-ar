@@ -24,6 +24,7 @@ const copies = [
   ['@tensorflow-models/coco-ssd/dist/coco-ssd.min.js', 'vendor/coco-ssd.min.js'],
   ['peerjs/dist/peerjs.min.js', 'vendor/peerjs.min.js'],
   ['qrcodejs/qrcode.min.js', 'vendor/qrcode.min.js'],
+  ['mqtt/dist/mqtt.min.js', 'vendor/mqtt.min.js'],
 ];
 for (const [from, to] of copies) copyFileSync(join(nm, from), join(www, to));
 for (const f of ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) {
@@ -46,6 +47,7 @@ const swaps = [
   ['https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js', './vendor/coco-ssd.min.js'],
   ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', './vendor/peerjs.min.js'],
   ['https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', './vendor/qrcode.min.js'],
+  ['https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js', './vendor/mqtt.min.js'],
 ];
 for (const [a, b] of swaps) {
   if (!html.includes(a)) throw new Error('Nicht gefunden in index.html: ' + a);
