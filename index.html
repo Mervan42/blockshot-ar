@@ -316,7 +316,7 @@ const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capa
 const STANDALONE=IS_APP||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const WEB_URL='https://mervan42.github.io/blockshot-ar/';
 let deferredInstall=null;
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!IS_APP&&/github\.io$/.test(location.hostname)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!IS_APP&&!/claude|localhost/.test(location.hostname)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(!STANDALONE)$('installBox').hidden=false});
 if(!STANDALONE&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&/github\.io$/.test(location.hostname)){$('installBox').hidden=false;$('installB').textContent='Als App auf den Home-Bildschirm'}
 $('installB').addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;$('installBox').hidden=true}else $('secNote').textContent='iPhone: unten auf Teilen tippen, dann „Zum Home-Bildschirm“.'});
@@ -455,7 +455,7 @@ async function drawQR(link){const box=$('qr');box.innerHTML='';try{if(!window.QR
 $('lHost').addEventListener('click',async()=>{unlockAudio();netClose();isHost=true;lstat('Verbinde mit Server …');
   try{await ensurePeerLib()}catch(e){return lstat('Netzwerk-Bibliothek lädt nicht. Internet prüfen.','err')}
   const code=rndCode();peer=new Peer(PREFIX+code);
-  peer.on('open',()=>{S.link=(/github\.io$/.test(location.hostname)?location.origin+location.pathname:WEB_URL)+'?raum='+code;$('lCode').textContent=code;$('lCopy').hidden=false;$('lHost').textContent='Neuer Code';drawQR(S.link);lstat('Warte auf deinen Kollegen … QR-Code scannen lassen oder Link schicken.')});
+  peer.on('open',()=>{S.link=(location.protocol==='https:'&&!IS_APP&&!/claude|localhost/.test(location.hostname)?location.origin+location.pathname:WEB_URL)+'?raum='+code;$('lCode').textContent=code;$('lCopy').hidden=false;$('lHost').textContent='Neuer Code';drawQR(S.link);lstat('Warte auf deinen Kollegen … QR-Code scannen lassen oder Link schicken.')});
   peer.on('connection',c=>{if(conn&&conn.open){c.close();return}conn=c;wireConn()});
   peer.on('error',e=>{if(e.type==='unavailable-id'){$('lHost').click()}else lstat('Fehler: '+e.type,'err')});});
 $('lCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(S.link);lstat('Link kopiert. Schick ihn deinem Kollegen, z. B. per WhatsApp.','ok')}catch(e){lstat('Link: '+S.link)}});
