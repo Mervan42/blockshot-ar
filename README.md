@@ -6,6 +6,7 @@ AR-Laser-Tag und Drohnen-Shooter fürs Handy, komplett im Browser.
 - **Team gegen Drohnen (2 Handys):** Gemeinsame Wellen, Boss-Drohnen mit geteiltem Leben, gegenseitiges Retten.
 - **Drohnen-Jagd (1 Handy):** 3D-Drohnen fliegen durch den echten Raum, Zielen per Bewegungssensor.
 - **Story „Operation Blockshot“ (1 Handy):** 11 Staffeln mit je 10 Leveln (110 Level). Jede Staffel hat eine eigene Geschichte, einen neuen Feindtyp und am 10. Level einen Boss. Ziele: Abschüsse, Zeitangriff, Überleben, Präzision, Boss. Bis zu 3 Sterne pro Level, Münzen-Belohnung, Leihwaffen, Nachteinsätze, Schwarm-, Panzer-, Raketen- und Sturzflug-Drohnen.
+- **Spielwelt wählbar (Einstellungen):** Echte Kamera (AR) oder 3D-Karte ohne Kamera – Stadt-Ruinen, Wüstenbasis, Waldlager oder automatisch passend zur Story-Staffel, Nachteinsätze mit Sternenhimmel und beleuchteten Fenstern. Das Duell nutzt immer die Kamera.
 - **Waffen-Shop:** Münzen für Abschüsse, Wellen und Siege (plus 100 als Tagesbonus). Vier Spezialwaffen: Hammer (Auto-Schrotflinte, 900), Sturm (Minigun, 1500), Blitz (EMP-Gewehr mit Kettenblitz, 2000), Falke (Anti-Material-Gewehr .50 mit Durchschlag, 2600).
 - **Drohnen-Angriffe:** Ziellaser mit schneller werdendem Piepen, Feuerstöße mit Leuchtspur und vorbeizischenden Kugeln, Trefferrichtung am Bildrand, Ausweichen durch schnelle Bewegung. Boss-Drohnen schießen Raketen, die man abschießen kann – sonst Bildschirm-Riss, Rauch und Ohrenpfeifen.
 

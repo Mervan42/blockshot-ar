@@ -153,6 +153,7 @@ button:disabled{opacity:.45;box-shadow:none}
 
 <!-- STORY -->
 <style>
+.setnote{grid-column:1/-1;margin:0;font-size:13px;opacity:.8}
 #menu .mode.story{grid-column:1/-1;background:linear-gradient(100deg,rgba(60,14,10,.55),rgba(10,14,7,.45));border-color:rgba(201,163,90,.55)}
 #story{gap:10px}
 #seasons{display:flex;gap:8px;overflow-x:auto;flex:none;padding:2px 2px 6px}
@@ -442,10 +443,12 @@ let wakeLock=null;async function keepAwake(on){try{if(on&&!wakeLock&&navigator.w
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.running)keepAwake(true)});
 try{if(STANDALONE&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
 /* ---------- Steuerung einstellen ---------- */
-const CFG_DEF={fire:'auto',aim:'move',reload:'tilt',zoom:'steady',help:'shake',switch:'swipe',voice:true,allw:false,delay:150,tilt:5,swipe:1,vol:100,vib:true,left:false};
+const CFG_DEF={view:'cam',map:'auto',fire:'auto',aim:'move',reload:'tilt',zoom:'steady',help:'shake',switch:'swipe',voice:true,allw:false,delay:150,tilt:5,swipe:1,vol:100,vib:true,left:false};
 let CFG={...CFG_DEF};try{Object.assign(CFG,JSON.parse(localStorage.getItem('bs_cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('bs_cfg',JSON.stringify(CFG))}catch(e){}};
-const OPTS=[{k:'fire',l:'Feuern',o:[['auto','Automatisch, wenn das Fadenkreuz auf dem Ziel liegt'],['tap','Auf den Bildschirm tippen'],['button','Feuer-Knopf']]},
+const OPTS=[{k:'view',l:'Spielwelt (Drohnen-Jagd, Team, Story)',o:[['cam','Echte Kamera (AR) – die Drohnen fliegen in deinem Raum'],['map','3D-Karte – ohne Kamera, du schaust dich in einer Spielwelt um']]},
+  {k:'map',l:'3D-Karte',o:[['auto','Automatisch – die Story wählt passend zur Staffel'],['stadt','Stadt-Ruinen'],['wueste','Wüstenbasis'],['wald','Waldlager']]},
+  {k:'fire',l:'Feuern',o:[['auto','Automatisch, wenn das Fadenkreuz auf dem Ziel liegt'],['tap','Auf den Bildschirm tippen'],['button','Feuer-Knopf']]},
   {k:'aim',l:'Zielen bei Drohnen',o:[['move','Handy bewegen'],['swipe','Über den Bildschirm wischen']]},
   {k:'reload',l:'Nachladen',o:[['tilt','Handy kurz nach unten kippen'],['auto','Nur automatisch, wenn leer'],['button','Nachlade-Knopf']]},
   {k:'zoom',l:'Zoom beim Scharfschützen',o:[['steady','Handy ruhig halten'],['button','Zoom-Knopf']]},
@@ -455,6 +458,7 @@ const SLIDERS=[{k:'delay',l:'Auto-Feuer-Verzögerung',min:0,max:600,step:50,u:' 
 const TOGGLES=[{k:'vib',l:'Vibration'},{k:'voice',l:'Sprachansagen'},{k:'left',l:'Knöpfe links (Linkshänder)'},{k:'allw',l:'Testmodus: alle Waffen freischalten'}];
 function renderSettings(){
   $('setGrid').innerHTML=OPTS.map(g=>`<div class="sg" role="radiogroup" aria-label="${g.l}"><h3>${g.l}</h3>${g.o.map(([v,t])=>`<label class="ro"><input type="radio" name="c_${g.k}" value="${v}"${CFG[g.k]===v?' checked':''}>${t}</label>`).join('')}</div>`).join('')
+   +`<p class="setnote">Hinweis: Das Duell nutzt immer die Kamera, weil du deinen Gegner echt sehen musst.</p>`
    +`<div class="sg"><h3>Feinabstimmung</h3>${SLIDERS.map(x=>`<label class="sl"><span>${x.l}</span><output id="o_${x.k}">${CFG[x.k]}${x.u}</output><input type="range" id="c_${x.k}" min="${x.min}" max="${x.max}" step="${x.step}" value="${CFG[x.k]}"></label>`).join('')}</div>`
    +`<div class="sg"><h3>Sonstiges</h3>${TOGGLES.map(x=>`<label class="ro"><input type="checkbox" id="c_${x.k}"${CFG[x.k]?' checked':''}>${x.l}</label>`).join('')}</div>`;
   OPTS.forEach(g=>document.querySelectorAll(`input[name=c_${g.k}]`).forEach(i=>i.addEventListener('change',()=>{CFG[g.k]=i.value;saveCfg();sfx('click')})));
@@ -620,8 +624,8 @@ async function startCam(){
   catch(e){camOK=false;stream=null}
   if(stream){const tr=stream.getVideoTracks()[0];tr&&tr.addEventListener('ended',()=>{stream=null;if(S.camWanted)setTimeout(startCam,400)})}
   document.body.classList.toggle('cam',camOK);return camOK}
-setInterval(()=>{if(!S.camWanted||document.hidden)return;const tr=stream&&stream.getVideoTracks()[0];if(!tr||tr.readyState!=='live'){startCam()}else if(video.paused){video.play().catch(()=>{})}},2500);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.camWanted)startCam()});
+setInterval(()=>{if(!S.camWanted||S.camPaused||document.hidden)return;const tr=stream&&stream.getVideoTracks()[0];if(!tr||tr.readyState!=='live'){startCam()}else if(video.paused){video.play().catch(()=>{})}},2500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.camWanted&&!S.camPaused)startCam()});
 function camHelp(){const inApp=/Instagram|FBAN|FBAV|WhatsApp|Line\//i.test(navigator.userAgent);
   if(location.protocol!=='https:'&&!/^(localhost|127\.)/.test(location.hostname))return 'Die Kamera geht nur über https://. Öffne das Spiel über mervan42.github.io/blockshot-ar oder in der App.';
   if(inApp)return 'Du bist im Instagram- oder WhatsApp-Browser. Tippe oben auf ⋯ und öffne die Seite in Safari oder Chrome.';
@@ -828,12 +832,15 @@ function camYaw(B){return Math.atan2(B.F[0],B.F[1])}
 function camPitch(B){return Math.asin(Math.max(-1,Math.min(1,B.F[2])))}
 function focal(){return Math.max(VW,VH)*.85*G.zoom}
 function project(d,B){const z=dot(d,B.F);if(z<=.05)return null;const f=focal();return{x:VW/2+dot(d,B.R)/z*f,y:VH/2-dot(d,B.U)/z*f,z}}
+const SEASON_MAP=['stadt','wald','stadt','stadt','stadt','wueste','stadt','wueste','wueste','stadt','wald'],MAPNAME={stadt:'Stadt-Ruinen',wueste:'Wüstenbasis',wald:'Waldlager'};
+function mapFor(){if(CFG.map&&CFG.map!=='auto'&&MAPNAME[CFG.map])return CFG.map;return S.story?SEASON_MAP[S.story.cfg.s]:'stadt'}
 async function startHunt(team,story){
   S.mode=team?'team':'solo';show('game');resetStats();
   Object.assign(G,{score:0,wave:0,drones:[],left:0,waveSize:1,toSpawn:0,down:false,partnerDown:false,reviveK:0,bossHp:0,bossMax:1,bossWave:false,bossSpawned:false,bossDead:0,hostClear:false,guestClear:false,myClear:false});
   initRun();say('KAMERA …','Bitte Kamera erlauben',0);
-  await askGyro();await startCam();if(!G.running)return;
-  if(!camOK)say('OHNE KAMERA','Wisch über den Bildschirm, um dich umzusehen.',2200);
+  await askGyro();G.map=CFG.view==='map'&&R3.ok?mapFor():null;
+  if(G.map){S.camPaused=true;stopCam();camOK=false;document.body.classList.remove('cam');R3.setMap(G.map,!!(S.story&&S.story.cfg.night))}else{S.camPaused=false;R3.ok&&R3.setMap(null);await startCam()}if(!G.running)return;
+  if(G.map)say(MAPNAME[G.map].toUpperCase(),'Beweg dein Handy, um dich umzusehen',1800);else if(!camOK)say('OHNE KAMERA','Wisch über den Bildschirm, um dich umzusehen.',2200);
   setTimeout(()=>{if(!gyroOK&&G.running&&S.mode!=='duel')say('WISCHEN ZUM ZIELEN','Kein Bewegungssensor gefunden',1800)},1500);
   baseYaw=null;if(story&&S.story)storyWave();else if(G.wave===0)startWaveLocal(1,false);loop();
   clearInterval(G.stT);if(team)G.stT=setInterval(()=>send({t:'st',hp:Math.round(G.hp),k:G.st.kills,down:G.down}),500)}
@@ -1044,7 +1051,7 @@ function step(now,dt){
     if(G.bossWave&&!G.bossSpawned&&!G.down&&now>G.spawnT){spawnDrone(B,true);G.bossSpawned=true;G.spawnT=now+1500}
     else if(G.toSpawn>0&&now>G.spawnT&&(!S.story||G.drones.length<S.story.cfg.maxOn)){spawnDrone(B,false);G.toSpawn--;G.spawnT=now+Math.max(500,1700-G.wave*120)}
     const sp=.55+G.wave*.07;
-    for(const d of [...G.drones]){d.t+=dt;d.yaw+=d.vy*dt*.6+Math.sin(d.t*.9)*.12*dt;d.pitch+=Math.cos(d.t*1.3)*.06*dt+d.vp*dt*.3;d.pitch=Math.max(-.5,Math.min(.6,d.pitch));
+    for(const d of [...G.drones]){d.t+=dt;d.yaw+=d.vy*dt*.6+Math.sin(d.t*.9)*.12*dt;d.pitch+=Math.cos(d.t*1.3)*.06*dt+d.vp*dt*.3;d.pitch=Math.max(-.5,Math.min(.6,d.pitch));if(G.map){const mn=-Math.asin(Math.min(.9,1.2/Math.max(1.4,d.dist)));if(d.pitch<mn)d.pitch=mn}
       if(d.kami){d.dist-=sp*dt*(d.dist<4?2.3:1.2);if(d.dist<5&&now>(d._lk||0)){const q=spatial(d.yaw,d.pitch,B);if(SB.lock)play(SB.lock,{vol:.45,rate:1.3,pan:q.pan,rev:0});d._lk=now+Math.max(70,d.dist*95)}if(d.dist<.55)kamiHit(d,now);continue}
       const stop=d.boss?4.6:2.6;
       if(d.dist>stop)d.dist-=sp*dt*(d.boss?.6:d.sw?1.7:1);
@@ -1066,7 +1073,7 @@ function step(now,dt){
 function render(now){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,VW,VH);
   const sx=(Math.random()-.5)*G.shake*14,sy=(Math.random()-.5)*G.shake*14;ctx.translate(sx,sy);
-  bgc.style.display=camOK?'none':'';if(!camOK)drawFallbackBg(now);
+  const mapOn=!!G.map&&R3.ok;bgc.style.display=camOK||mapOn?'none':'';if(!camOK&&!mapOn)drawFallbackBg(now);
   let locked=false;
   if(S.mode==='duel'){const w=WEAPONS[S.weapon];const h=targetUnderCross(w);locked=!!h;for(const t of tracks){if(!validTrack(t,now))continue;drawArmor(trackScreen(t),locked&&h,now)}
     if(!model&&modelLoading){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(VW/2-110,VH*.72,220,26);ctx.fillStyle='#fff';ctx.font='600 12px Rubik';ctx.textAlign='center';ctx.fillText('Gegner-Erkennung lädt …',VW/2,VH*.72+17)}}
@@ -1116,7 +1123,7 @@ function render(now){
 }
 
 /* ---------- Ende ---------- */
-function stopGame(){stopHum();if(S.story&&S.story.prevW){S.weapon=S.story.prevW;S.story.prevW=null}document.body.classList.remove('night');(G.rockets||[]).forEach(r=>r.snd&&r.snd.stop());G.rockets=[];G.incoming=[];G.crack=null;G.blastT=0;if(MUF){try{MUF.frequency.cancelScheduledValues(0);MUF.frequency.value=20000}catch(e){}}document.body.classList.remove('ingame');$('vis').className='';$('tgt').className='';keepAwake(false);R3.ok&&R3.clearWorld();G.running=false;clearInterval(G.stT);cancelAnimationFrame(raf);clearTimeout(detTimer);tracks=[];G.firing=false;G.zoom=1;video.style.transform='scale(1)';virt={yaw:0,pitch:0}}
+function stopGame(){stopHum();if(G.map){G.map=null;R3.ok&&R3.setMap(null);S.camPaused=false;if(S.camWanted)startCam()}if(S.story&&S.story.prevW){S.weapon=S.story.prevW;S.story.prevW=null}document.body.classList.remove('night');(G.rockets||[]).forEach(r=>r.snd&&r.snd.stop());G.rockets=[];G.incoming=[];G.crack=null;G.blastT=0;if(MUF){try{MUF.frequency.cancelScheduledValues(0);MUF.frequency.value=20000}catch(e){}}document.body.classList.remove('ingame');$('vis').className='';$('tgt').className='';keepAwake(false);R3.ok&&R3.clearWorld();G.running=false;clearInterval(G.stT);cancelAnimationFrame(raf);clearTimeout(detTimer);tracks=[];G.firing=false;G.zoom=1;video.style.transform='scale(1)';virt={yaw:0,pitch:0}}
 function endGame(won,reason){
   if(!G.running&&S.screen==='end')return;
   $('eWeap').textContent='Waffe wechseln';$('eNext').style.display='none';$('endStory').innerHTML='';
@@ -1733,7 +1740,7 @@ function setup3D(T,RBG,RoomEnv){
       R.flash=Math.max(0,R.flash-dt*13);flashG.visible=R.flash>0&&S.weapon!=='emp';if(R.flash>0){const sc=({amr:.3,auto12:.15,minigun:.12,gl:.24,magnum:.15,lmg:.14,shotgun:.16,sniper:.05,dmr:.11,hornet:.08}[S.weapon]||.1)*(.7+Math.random()*.5);flashG.scale.setScalar(sc);flashG.rotation.z=Math.random()*6;flashFront.scale.setScalar(1.3)}
       const mp=r.muzzle.clone();r.g.localToWorld(mp);vFlash.position.copy(mp);vFlash.intensity=R.flash*3.5;
       r.root.visible=G.zoom===1}
-    runFx(R.fx,vm,dt);runFx(R.wfx,world,dt);
+    if(mapG)mapTick(now,dt);runFx(R.fx,vm,dt);runFx(R.wfx,world,dt);
     ren.clear();ren.render(world,cam);ren.clearDepth();if(r&&G.zoom===1)ren.render(vm,vcam)}
   function shot(id){const r=R.rig;if(!r)return;const w=WEAPONS[id];R.kickV+=r.kick*22;R.rotV+=r.rot*20;R.rot+=r.rot*.15;R.slide=1;R.flash=1;if(id==='emp'){const p=r.muzzle.clone();r.g.localToWorld(p);for(let i=0;i<3;i++){const s=spr(TX.glow,i?0x7fe0ff:0xffffff);s.position.copy(p);vm.add(s);const q0=(i?.14:.06)*(.8+Math.random()*.4);R.fx.push({o:s,life:.16,t:0,up(dt,k){const q=q0*(1-k*.6);s.scale.set(q,q,q);s.material.opacity=1-k}})}}else tracer();if(Math.random()<.6&&id!=='emp')muzzleSmoke();
     if(r.cyl)r.cylT=(r.cylT||0)+Math.PI/3;
@@ -1753,7 +1760,68 @@ function setup3D(T,RBG,RoomEnv){
     heroDrone.root.rotation.y=Math.sin(k*.6)*.7+.4;heroDrone.m.rotation.set(Math.sin(k*1.7)*.08+.08,0,Math.cos(k*1.3)*.08);heroDrone.root.position.y=Math.sin(k*2)*.03;heroDrone.props.forEach((q,i)=>q.rotation.y+=(i%2?-.9:.9));
     heroDrone.eye.emissiveIntensity=1.5+Math.sin(k*4)*1;pcam.position.set(0,.55,1.9);pcam.lookAt(0,0,0);pren.clear();pren.render(ps,pcam);c.clearRect(0,0,wd,ht);c.drawImage(pc,0,0,wd,ht)}
 
-  Object.assign(R3,{ok:true,frame,shot,reload:reloadStart,setWeapon,boom,spark,zap,dfire,dtracer,blast,bolt,clearWorld,hero});
+  /* ---------- 3D-Karten (statt Kamera) ---------- */
+  let mapG=null,mapAnim=[];const GY=-1.6;
+  const rng=seed=>()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+  const cvTex=(w,h,draw,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.anisotropy=4;return t};
+  const groundTex=(base,spots,rep,lines)=>cvTex(512,512,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<5000;i++){x.fillStyle=spots[i%spots.length];x.globalAlpha=.06+Math.random()*.2;const r=1+Math.random()*(i%9?3:9);x.beginPath();x.arc(Math.random()*w,Math.random()*h,r,0,7);x.fill()}
+    if(lines){x.globalAlpha=.25;x.strokeStyle='#1d1d1d';x.lineWidth=2;for(let i=0;i<14;i++){x.beginPath();let px=Math.random()*w,py=Math.random()*h;x.moveTo(px,py);for(let k=0;k<6;k++){px+=(Math.random()-.5)*60;py+=(Math.random()-.5)*60;x.lineTo(px,py)}x.stroke()}}x.globalAlpha=1},[rep,rep]);
+  const skyTex=(top,mid,bot)=>cvTex(4,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,top);g.addColorStop(.47,mid);g.addColorStop(.5,bot);g.addColorStop(1,bot);x.fillStyle=g;x.fillRect(0,0,w,h)});
+  const facade=(wall,win,seed,emit)=>cvTex(128,256,(x,w,h)=>{const r=rng(seed);x.fillStyle=emit?'#000':wall;x.fillRect(0,0,w,h);if(!emit){for(let i=0;i<300;i++){x.fillStyle=`rgba(0,0,0,${r()*.12})`;x.fillRect(r()*w,r()*h,r()*20,r()*6)}}
+    for(let rr=0;rr<16;rr++)for(let c=0;c<6;c++){const lit=r()<.28,broken=r()<.12;x.fillStyle=emit?(lit&&!broken?'#ffcf7a':'#000'):broken?'#0b0b0b':lit?'#6d6550':win;x.fillRect(8+c*20,8+rr*15,12,9)}});
+  const SM=(c,m,r,o={})=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,...o});
+  function inst(geo,mat,list,fn){const im=new T.InstancedMesh(geo,mat,list.length),o=new T.Object3D();list.forEach((p,i)=>{fn(o,p,i);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.instanceMatrix.needsUpdate=true;return im}
+  function ringPts(n,r0,r1,r,skip){const a=[];for(let i=0;i<n;i++){const ang=r()*Math.PI*2,d=r0+r()*(r1-r0);a.push({x:Math.sin(ang)*d,z:Math.cos(ang)*d,a:ang,r:r()})}return a}
+  function smokeCol(g,x,z,col){for(let i=0;i<7;i++){const s=spr(TX.smoke,col,false,0);s.position.set(x,GY+2,z);g.add(s);mapAnim.push({s,x,z,k:i/7})}}
+  function buildMap(id,night){const g=new T.Group(),r=rng(id==='stadt'?7:id==='wueste'?11:23);mapAnim=[];
+    const P={stadt:{sky:night?['#02050b','#0c1726','#0a0f16']:['#6f95b9','#c3ccd0','#8e9497'],fog:night?0x0a1018:0xaab2b6,gr:['#3b3c3e',['#2c2d2f','#515356','#46403a'],60,1]},
+      wueste:{sky:night?['#03050c','#1a1a2c','#14110d']:['#4f88c2','#ead6ab','#c9a86e'],fog:night?0x110f0d:0xe3d2ab,gr:['#c6a46a',['#b38f57','#d8bd87','#a07f4c','#e2c999'],50,0]},
+      wald:{sky:night?['#01040a','#0b1a1c','#0b130c']:['#5f93c6','#c6d8cf','#7f956f'],fog:night?0x07100c:0x9db39f,gr:['#4a682c',['#3b5522','#5d7b36','#6b5a35','#2f4419'],55,0]}}[id];
+    const sky=new T.Mesh(new T.SphereGeometry(260,32,20),new T.MeshBasicMaterial({map:skyTex(...P.sky),side:T.BackSide,fog:false,depthWrite:false,toneMapped:false}));g.add(sky);
+    if(night){const mn=spr(TX.glow,0xdfe8ff);mn.position.set(-80,90,-160);mn.scale.setScalar(26);mn.material.fog=false;g.add(mn);for(let i=0;i<160;i++){const st=spr(TX.glow,0xffffff);const a=r()*Math.PI*2,e=.2+r()*1.2;st.position.set(Math.cos(a)*240*Math.cos(e),240*Math.sin(e),Math.sin(a)*240*Math.cos(e));st.scale.setScalar(.8+r()*1.4);st.material.fog=false;g.add(st)}}
+    const gm=SM(0xffffff,0,.95,{map:groundTex(P.gr[0],P.gr[1],P.gr[2],P.gr[3])});const ground=new T.Mesh(new T.PlaneGeometry(520,520),gm);ground.rotation.x=-Math.PI/2;ground.position.y=GY;g.add(ground);
+    world.fog=new T.Fog(P.fog,id==='wald'?22:30,id==='wueste'?190:150);
+    if(id==='stadt'){
+      [[0x8d8a83,'#2a3138',3],[0x9b7f68,'#2f3338',5],[0x6f7478,'#23292e',9]].forEach(([c,win,sd],k)=>{const pts=ringPts(18,24,85,r);
+        const m=SM(0xffffff,.05,.9,{map:facade('#'+c.toString(16).padStart(6,'0'),win,sd),emissive:night?0xffffff:0x000000,emissiveMap:night?facade('',win,sd,1):null,emissiveIntensity:night?.9:0});
+        g.add(inst(new T.BoxGeometry(1,1,1),m,pts,(o,p)=>{const w=6+p.r*10,h=7+r()*28,d=6+r()*10;o.position.set(p.x,GY+h/2,p.z);o.scale.set(w,h,d);o.rotation.set(0,p.a+(r()-.5)*.3,0)}))});
+      const conc=SM(0x9c988e,0,.92),rust=SM(0x4a3326,.3,.8),dark=SM(0x1f2124,.4,.6),glass=SM(0x0b1218,.9,.15);
+      g.add(inst(new T.BoxGeometry(.6,.85,2.4),conc,ringPts(14,5,12,r),(o,p)=>{o.position.set(p.x,GY+.42,p.z);o.rotation.set(0,p.a+Math.PI/2+(r()-.5)*.6,0);o.scale.setScalar(1)}));
+      ringPts(7,8,17,r).forEach(p=>{const car=new T.Group();const b=new T.Mesh(new T.BoxGeometry(1.8,.7,4.2),r()<.5?rust:dark);b.position.y=.55;const c=new T.Mesh(new T.BoxGeometry(1.6,.6,2.1),glass);c.position.set(0,1.15,-.2);car.add(b,c);
+        [-1,1].forEach(sx=>[-1.3,1.3].forEach(sz=>{const w=new T.Mesh(new T.CylinderGeometry(.36,.36,.25,14),dark);w.rotation.z=Math.PI/2;w.position.set(sx*.9,.3,sz);car.add(w)}));car.position.set(p.x,GY,p.z);car.rotation.y=p.a+r()*3;car.rotation.z=(r()-.5)*.12;g.add(car)});
+      g.add(inst(new T.IcosahedronGeometry(.5,0),conc,ringPts(40,4,26,r),(o,p)=>{const s=.3+r()*1.1;o.position.set(p.x,GY+s*.25,p.z);o.scale.set(s,s*.55,s*1.2);o.rotation.set(r()*3,r()*3,r()*3)}));
+      ringPts(10,7,20,r).forEach(p=>{const pole=new T.Mesh(new T.CylinderGeometry(.07,.1,5.5,8),dark);pole.position.set(p.x,GY+2.75,p.z);const arm=new T.Mesh(new T.BoxGeometry(.08,.08,1.4),dark);arm.position.set(p.x,GY+5.4,p.z);arm.rotation.y=p.a;g.add(pole,arm);
+        if(night&&r()<.7){const l=spr(TX.glow,0xffc870);l.position.set(p.x-Math.sin(p.a)*.6,GY+5.3,p.z-Math.cos(p.a)*.6);l.scale.setScalar(2.4);g.add(l)}});
+      for(let i=0;i<3;i++){const a=r()*6.28,d=30+r()*30;smokeCol(g,Math.sin(a)*d,Math.cos(a)*d,night?0x2a2a2a:0x5d5b58)}}
+    if(id==='wueste'){
+      const sand=SM(0xc8a66c,0,.97,{map:gm.map}),rock=SM(0xa0674a,0,.9),olive=SM(0x5a5e3a,0,.85),ribs=cvTex(256,128,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=10){x.fillStyle='rgba(0,0,0,.22)';x.fillRect(i,0,4,h);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(i+5,0,2,h)}x.fillStyle='rgba(60,30,10,.25)';for(let i=0;i<40;i++)x.fillRect(Math.random()*w,Math.random()*h,Math.random()*18,Math.random()*5)}),cont=[SM(0x55603a,.25,.65,{map:ribs}),SM(0x8a4a2a,.25,.65,{map:ribs}),SM(0xb99b6a,.25,.65,{map:ribs})];
+      g.add(inst(new T.SphereGeometry(1,24,12),sand,ringPts(16,55,120,r),(o,p)=>{const s=14+r()*24;o.position.set(p.x,GY-s*.05,p.z);o.scale.set(s,s*(.12+r()*.12),s*(1+r()*.6));o.rotation.y=r()*3}));
+      g.add(inst(new T.CylinderGeometry(1,1.25,1,7),rock,ringPts(8,120,170,r),(o,p)=>{const w=10+r()*20,h=14+r()*30;o.position.set(p.x,GY+h/2,p.z);o.scale.set(w,h,w*(.6+r()*.5));o.rotation.y=r()*3}));
+      ringPts(9,11,30,r).forEach(p=>{const c=new T.Mesh(new T.BoxGeometry(2.4,2.6,6),cont[Math.floor(r()*3)]);c.position.set(p.x,GY+1.3,p.z);c.rotation.y=p.a+r()*.6;g.add(c);if(r()<.4){const c2=c.clone();c2.position.y+=2.6;c2.rotation.y+=(r()-.5)*.4;g.add(c2)}});
+      ringPts(5,13,24,r).forEach(p=>{const t=new T.Mesh(new T.CylinderGeometry(2.4,2.4,5,3,1,false),olive);t.rotation.set(0,p.a,Math.PI/2);t.position.set(p.x,GY+1.1,p.z);t.scale.set(1,1,.9);g.add(t)});
+      const bag=SM(0x9b8a62,0,.95);const bags=[];ringPts(8,5.5,9,r).forEach(p=>{for(let k=-3;k<=3;k++)for(let row=0;row<2;row++){const a=p.a+k*.06;const d=Math.hypot(p.x,p.z);bags.push({x:Math.sin(a)*d,z:Math.cos(a)*d,a,y:row})}});
+      g.add(inst(new RBG(.82,.3,.46,3,.13),bag,bags,(o,p)=>{o.position.set(p.x,GY+.15+p.y*.29,p.z);o.rotation.set(0,p.a+(p.y?.03:0),0)}));
+      g.add(inst(new T.CylinderGeometry(.3,.3,.9,14),SM(0x7a2a1e,.3,.6),ringPts(16,9,26,r),(o,p)=>{o.position.set(p.x,GY+.45,p.z)}));
+      ringPts(2,18,26,r).forEach(p=>{const tw=new T.Group(),wood=SM(0x6a5436,0,.9);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const l=new T.Mesh(new T.CylinderGeometry(.12,.15,7,8),wood);l.position.set(a*1.2,3.5,b*1.2);tw.add(l)});
+        const pl=new T.Mesh(new T.BoxGeometry(3.2,.25,3.2),wood);pl.position.y=7;const rf=new T.Mesh(new T.ConeGeometry(2.6,1.4,4),olive);rf.position.y=9;rf.rotation.y=Math.PI/4;tw.add(pl,rf);tw.position.set(p.x,GY,p.z);g.add(tw)});
+      smokeCol(g,40,-55,night?0x2b2620:0x8a7a62)}
+    if(id==='wald'){
+      const bark=SM(0x4a3524,0,.95),leaf=[SM(0x2f4a22,0,.9),SM(0x3d5a2a,0,.9),SM(0x24391b,0,.9)],stone=SM(0x7b7f74,0,.9);
+      const trees=ringPts(150,13,95,r).concat(ringPts(10,9,13,r));
+      g.add(inst(new T.CylinderGeometry(.18,.32,1,8),bark,trees,(o,p)=>{p.h=6+p.r*9;o.position.set(p.x,GY+p.h*.25,p.z);o.scale.set(1+p.r,p.h*.5,1+p.r);o.rotation.set(0,0,0)}));
+      leaf.forEach((m,k)=>g.add(inst(new T.ConeGeometry(1,1,9),m,trees.filter((_,i)=>i%3===k),(o,p)=>{const h=p.h;o.position.set(p.x,GY+h*.62,p.z);o.scale.set(h*.28,h*.78,h*.28);o.rotation.y=p.r*6})));
+      g.add(inst(new T.IcosahedronGeometry(1,1),stone,ringPts(26,5,34,r),(o,p)=>{const s=.4+r()*1.8;o.position.set(p.x,GY+s*.3,p.z);o.scale.set(s,s*.6,s*(.8+r()*.5));o.rotation.set(r()*3,r()*3,r()*3)}));
+      ringPts(6,6,10,r).forEach(p=>{for(let k=0;k<3;k++){const l=new T.Mesh(new T.CylinderGeometry(.2,.22,3.2,10),bark);l.rotation.set(0,p.a+Math.PI/2,Math.PI/2);l.position.set(p.x,GY+.2+k*.38,p.z);g.add(l)}});
+      ringPts(3,10,16,r).forEach(p=>{const t=new T.Mesh(new T.CylinderGeometry(1.6,1.6,3.4,3),SM(0x56603a,0,.9));t.rotation.set(0,p.a,Math.PI/2);t.position.set(p.x,GY+.75,p.z);g.add(t)});
+      if(night)ringPts(2,9,14,r).forEach(p=>{const f=spr(TX.fire,0xffffff);f.position.set(p.x,GY+.5,p.z);f.scale.setScalar(1.3);g.add(f);mapAnim.push({fire:f})});
+      smokeCol(g,-30,40,night?0x1c1f1c:0x7f857a)}
+    return g}
+  const baseLight={hemi:null,sun:null};
+  function setMap(id,night){if(mapG){world.remove(mapG);mapG.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();if(o.material.emissiveMap)o.material.emissiveMap.dispose();o.material.dispose()}});mapG=null;mapAnim=[]}
+    world.fog=null;world.children.forEach(o=>{if(o.isHemisphereLight){baseLight.hemi=o;o.intensity=1.2}if(o.isDirectionalLight){baseLight.sun=o;o.intensity=1.8}});
+    if(!id)return;mapG=buildMap(id,night);world.add(mapG);if(night){baseLight.hemi&&(baseLight.hemi.intensity=.5);baseLight.sun&&(baseLight.sun.intensity=.25);const seen=new Set();mapG.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial&&!seen.has(m)){seen.add(m);m.color.multiplyScalar(.22)}})}}
+  function mapTick(now,dt){for(const a of mapAnim){if(a.fire){const q=1.1+Math.random()*.4;a.fire.scale.set(q,q*1.3,q);continue}a.k=(a.k+dt*.06)%1;const s=a.s;s.position.set(a.x+a.k*6,GY+1+a.k*26,a.z+a.k*2);const q=3+a.k*14;s.scale.set(q,q,q);s.material.opacity=.55*Math.sin(Math.PI*a.k)}}
+  Object.assign(R3,{ok:true,setMap,frame,shot,reload:reloadStart,setWeapon,boom,spark,zap,dfire,dtracer,blast,bolt,clearWorld,hero});
   if(S.screen==='weapons')renderWeapons();
   if(G.running)setWeapon(S.weapon);
   document.body.classList.add('r3');
