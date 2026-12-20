@@ -5,6 +5,7 @@ AR-Laser-Tag und Drohnen-Shooter fürs Handy, komplett im Browser.
 - **Duell (2 Handys):** Die KI erkennt den Gegner im Kamerabild, man trifft ihn mit dem Fadenkreuz.
 - **Team gegen Drohnen (2 Handys):** Gemeinsame Wellen, Boss-Drohnen mit geteiltem Leben, gegenseitiges Retten.
 - **Drohnen-Jagd (1 Handy):** 3D-Drohnen fliegen durch den echten Raum, Zielen per Bewegungssensor.
+- **Waffen-Shop:** Münzen für Abschüsse, Wellen und Siege (plus 100 als Tagesbonus). Vier Spezialwaffen: Hammer (Auto-Schrotflinte, 900), Sturm (Minigun, 1500), Blitz (EMP-Gewehr mit Kettenblitz, 2000), Falke (Anti-Material-Gewehr .50 mit Durchschlag, 2600).
 - **Drohnen-Angriffe:** Ziellaser mit schneller werdendem Piepen, Feuerstöße mit Leuchtspur und vorbeizischenden Kugeln, Trefferrichtung am Bildrand, Ausweichen durch schnelle Bewegung. Boss-Drohnen schießen Raketen, die man abschießen kann – sonst Bildschirm-Riss, Rauch und Ohrenpfeifen.
 
 Neun realistische 3D-Waffen (Pistole, Revolver, Maschinenpistole, Sturmgewehr, Kampfgewehr, Maschinengewehr, Schrotflinte, Scharfschützengewehr, Granatwerfer) mit Händen, Rückstoß, Hülsenauswurf und Nachladeanimation (three.js).
