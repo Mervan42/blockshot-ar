@@ -217,6 +217,10 @@ body.night #cam{filter:brightness(.3) saturate(.45) contrast(1.2)}
   <div id="stHead"></div>
   <div id="lvGrid"></div>
 </section>
+<div id="zfrag" hidden><div class="bx" role="dialog" aria-modal="true" aria-labelledby="zT"><h3 id="zT">Darf das Spiel anonym mitzählen?</h3>
+<p>Ich möchte wissen, wie viele Leute spielen und ob sie wiederkommen. Gezählt wird nur, dass jemand spielt und welcher Modus. Dein Name, dein Kamerabild und dein Standort per GPS werden nicht gesendet.</p>
+<p>Freiwillig. Das Spiel läuft auch ohne, und du kannst es in den Einstellungen jederzeit ändern.</p>
+<div class="row"><button id="zNein">Nein</button><button id="zJa">Ja</button></div><button class="lk" id="zMehr">Was genau gezählt wird</button></div></div>
 <div id="brief" hidden><div class="bx" role="dialog" aria-modal="true"><button class="ghost" id="bX" aria-label="Schließen">✕</button><small id="bSeason"></small><h3 id="bTitle"></h3><div id="bDlg"></div><p id="bRew"></p>
   <div class="row"><button class="ghost dchip" id="bDiff">Stufe</button><button class="ghost" id="bWeap">Waffe</button><button id="bGo">Einsatz starten</button></div></div></div>
 
@@ -479,6 +483,7 @@ input{background:#fff;font:800 28px "Black Ops One",Rubik,sans-serif;text-transf
   <button class="setHud" id="setHud"><span class="shp"><i></i><i></i><i></i><i></i></span><span><b>Knöpfe anpassen</b><small>Jeden Knopf selbst verschieben, vergrößern, durchsichtiger machen, einfärben oder ausblenden</small></span><em>›</em></button>
   <div class="sgrid" id="setGrid"></div>
   <div class="rowbtn" style="justify-content:flex-start"><button class="ghost" id="setReset">Standard wiederherstellen</button><button class="ghost" id="setDel">Alle Daten löschen</button><button class="ghost" id="setPriv">Datenschutz</button><button class="ghost" id="setLic">Lizenzen</button></div>
+  <label class="ro" id="setZ" hidden><input type="checkbox" id="setZc"><span>Anonym mitzählen (freiwillig)</span></label>
 </section>
 
 <!-- GAME -->
@@ -598,6 +603,12 @@ input{background:#fff;font:800 28px "Black Ops One",Rubik,sans-serif;text-transf
 @media(max-width:740px) and (min-aspect-ratio:1/1){#xpLvl{font-size:13.5px!important;white-space:nowrap}#xpTxt{font-size:12.5px!important;white-space:nowrap}.mode h3{font-size:17px!important}#menu .mode .mbadge{font-size:12.5px}.mnav button{font-size:14px!important;padding:0 6px!important}}
 #shBuy.off{opacity:1!important;background:#6d5c36!important;color:#d9d2bd!important}
 @media(max-height:430px) and (min-aspect-ratio:1/1){.shinf{gap:4px!important;padding:9px 14px 10px!important}.shinf p,.shinf small{font-size:14px!important;line-height:1.25!important}.shinf #shBuy{min-height:42px;height:42px}}
+#zfrag{position:fixed;inset:0;z-index:70;background:rgba(5,8,3,.78);display:flex;align-items:center;justify-content:center;padding:max(10px,var(--sat)) max(14px,var(--sar)) max(10px,var(--sab)) max(14px,var(--sal))}
+#zfrag[hidden]{display:none}
+#zfrag .bx{width:min(560px,100%);max-height:100%;overflow:auto;background:#1b2210;border-radius:16px;box-shadow:inset 0 0 0 1.5px rgba(201,163,90,.55);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+#zfrag h3{margin:0;font-size:21px}#zfrag p{margin:0;font-size:15.5px;line-height:1.4}
+#zfrag .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}#zfrag .row button{min-height:48px;font-size:16.5px}
+#zfrag .lk{background:none;border:0;box-shadow:none;clip-path:none;color:inherit;text-decoration:underline;font-size:14.5px;min-height:44px;padding:0;align-self:flex-start}
 </style>
 <section id="end" class="screen ui">
   <h1 id="endT">SIEG!</h1>
@@ -676,7 +687,7 @@ try{const w=localStorage.getItem('bs_weapon');if(WEAPONS[w])S.weapon=w}catch(e){
 setTimeout(()=>{if(!unlocked(S.weapon))S.weapon='pistol'},0);
 
 /* ---------- Screens ---------- */
-function show(id){if(['menu','story','shop','settings','ops','upg','load','tasks'].includes(id)&&!(typeof G!=='undefined'&&G.running))setTimeout(camMenu,0);if(id==='story')setTimeout(renderStory,0);else $('brief').hidden=true;$('end').classList.toggle('st',id==='end'&&(!!S.story||!!S.mission));if(id==='menu')S.fromStory=false;if(id==='menu'){setTimeout(updXPUI,0);setTimeout(renderMenu,0);setTimeout(()=>{updCoinUI();dailyBonus()},60)}if(id==='shop'){SHTAB=1;renderShop();renderGemShop()}if(id==='ops')setTimeout(renderOps,0);if(id==='upg')setTimeout(renderUpg,0);if(id==='load')setTimeout(renderLoad,0);if(id==='tasks')setTimeout(renderTasks,0);if(id!=='ops')$('mbrief').hidden=true;if(id==='menu'&&!(typeof G!=='undefined'&&G.running))endMissionMenu();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));S.screen=id;document.body.dataset.scr=id;if(R3.lobReady){R3.lobby(id==='game'?'':id)}else if(id==='menu'&&!R3.ok)heroLoop()}
+function show(id){if(['menu','story','shop','settings','ops','upg','load','tasks'].includes(id)&&!(typeof G!=='undefined'&&G.running))setTimeout(camMenu,0);if(id==='story')setTimeout(renderStory,0);else $('brief').hidden=true;$('end').classList.toggle('st',id==='end'&&(!!S.story||!!S.mission));if(id!=='menu')$('zfrag').hidden=true;if(id==='menu'){S.fromStory=false;setTimeout(()=>zFrage(),500)}if(id==='menu'){setTimeout(updXPUI,0);setTimeout(renderMenu,0);setTimeout(()=>{updCoinUI();dailyBonus()},60)}if(id==='shop'){SHTAB=1;renderShop();renderGemShop()}if(id==='ops')setTimeout(renderOps,0);if(id==='upg')setTimeout(renderUpg,0);if(id==='load')setTimeout(renderLoad,0);if(id==='tasks')setTimeout(renderTasks,0);if(id!=='ops')$('mbrief').hidden=true;if(id==='menu'&&!(typeof G!=='undefined'&&G.running))endMissionMenu();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));S.screen=id;document.body.dataset.scr=id;if(R3.lobReady){R3.lobby(id==='game'?'':id)}else if(id==='menu'&&!R3.ok)heroLoop()}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{unlockAudio();if(b.dataset.go==='weapons'){netClose()}show(b.dataset.go)}));
 if(location.protocol!=='https:'&&!/^(localhost|127\.)/.test(location.hostname))$('secNote').textContent='Achtung: Kamera und Duell laufen nur, wenn die Seite über HTTPS geöffnet ist.';else $('secNote').textContent='Tipp: Querformat halten. Zielen = Handy bewegen.';
 
@@ -777,6 +788,29 @@ function openSettings(){S.backTo=S.screen;renderSettings();show('settings')}
 function openPrivacy(e,p='datenschutz.html'){S.privBack=S.screen;$('privFrame').src=p;const h=document.querySelector('#privacy h2');if(h)h.textContent=p[0]==='l'?'Lizenzen':'Datenschutz';show('privacy')}
 $('setB').addEventListener('click',openSettings);$('privB').addEventListener('click',openPrivacy);$('setPriv').addEventListener('click',openPrivacy);$('setLic').addEventListener('click',e=>openPrivacy(e,'lizenzen.html'));
 $('privLink').addEventListener('click',e=>{e.preventDefault();openPrivacy()});
+/* ---------- Freiwillige anonyme Zählung (GoatCounter) ----------
+   ZAEHL_CODE = Kurzname des GoatCounter-Kontos. Leer: keine Frage, keine Übertragung.
+   Das Handy merkt sich selbst Zustimmung, ersten Spieltag und schon gemeldete Punkte. Gesendet wird nur der Name eines Zählers, nie eine Kennung. */
+const ZAEHL_CODE='';
+const Z={url:window.ZTEST||(ZAEHL_CODE&&(IS_APP||location.hostname==='mervan42.github.io')?`https://${ZAEHL_CODE}.goatcounter.com/count`:''),d:null,q:[],busy:false};
+try{Z.d=JSON.parse(localStorage.getItem('bs_zahl')||'null')}catch(e){}
+const zSave=()=>{try{localStorage.setItem('bs_zahl',JSON.stringify(Z.d))}catch(e){}};
+const zTag=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+/* einmal=true: pro Handy nur einmal; erst nach erfolgreichem Senden abgehakt, damit offline nichts verloren geht */
+function zSend(name,einmal){if(!Z.url||!Z.d||!Z.d.ja||einmal&&(Z.d.s.includes(name)||Z.q.some(x=>x.name===name)))return;if(Z.q.length<20)Z.q.push({name,einmal});zRun()}
+async function zRun(){if(Z.busy)return;Z.busy=true;while(Z.q.length&&Z.d&&Z.d.ja){const x=Z.q[0];let ok=false;
+    try{ok=(await fetch(Z.url+'?'+new URLSearchParams({p:x.name,e:'true',ns:'true',rnd:Math.random().toString(36).slice(2)}),{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true})).ok}catch(e){}
+    Z.q.shift();if(ok&&x.einmal&&Z.d&&Z.d.ja){Z.d.s.push(x.name);zSave()}
+    await new Promise(r=>setTimeout(r,350))}Z.q=[];Z.busy=false}
+function zSpiel(){if(!Z.url||!Z.d||!Z.d.ja)return;const n=zTag()-Z.d.t0;zSend('1 Mitspieler gesamt',true);
+  if(n===1)zSend('2 Am nächsten Tag wieder gespielt',true);if(n>=2&&n<=6)zSend('3 Nach 2 bis 6 Tagen wieder gespielt',true);if(n>=7&&n<=13)zSend('4 In der zweiten Woche wieder gespielt',true);if(n>=28)zSend('5 Nach 4 Wochen noch dabei',true);
+  zSend('Spiel gestartet: '+(S.mission?'Einsatz':S.story?'Story':S.mode==='duel'?'Duell':S.mode==='team'?'Team':'Drohnen-Jagd'))}
+/* Nein löscht auch den gemerkten Spieltag */
+function zWahl(ja){Z.d=ja?{ja:true,t0:Z.d&&Z.d.ja?Z.d.t0:zTag(),s:Z.d&&Z.d.s||[]}:{ja:false};if(!ja)Z.q=[];zSave();$('zfrag').hidden=true;$('setZc').checked=ja}
+function zFrage(){if(!Z.url||Z.d||S.screen!=='menu'||document.querySelector('#brief:not([hidden])'))return;$('zfrag').hidden=false}
+if(Z.url){$('setZ').hidden=false;$('setZc').checked=!!(Z.d&&Z.d.ja)}
+$('zJa').addEventListener('click',()=>{unlockAudio();sfx('click');zWahl(true)});$('zNein').addEventListener('click',()=>{unlockAudio();sfx('click');zWahl(false)});
+$('zMehr').addEventListener('click',()=>{$('zfrag').hidden=true;openPrivacy()});$('setZc').addEventListener('change',e=>zWahl(e.target.checked));
 $('setBack').addEventListener('click',()=>show(S.backTo||'menu'));$('privBack').addEventListener('click',()=>show(S.privBack||'menu'));
 $('setReset').addEventListener('click',()=>{CFG={...CFG_DEF};saveCfg();renderSettings();sfx('click')});
 $('setDel').addEventListener('click',()=>{const b=$('setDel');if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Wirklich alles löschen? Nochmal tippen';return}
@@ -1089,7 +1123,7 @@ const refit=()=>{fit();[60,180,400,800,1500].forEach(d=>setTimeout(()=>fit(d===8
 document.addEventListener('focusout',()=>setTimeout(fit,350));setInterval(fit,400);
 const G={running:false};SCR.rdy=true;fit();
 function resetStats(){G.st={shots:0,hits:0,heads:0,dmg:0,kills:0}}
-function initRun(){$('obj').style.display='none';setTimeout(updNet,0);document.body.classList.add('ingame');G.exposed=false;G.seeing=null;setTimeout(updVis,0);$('tgt').className='';const w=WEAPONS[S.weapon];Object.assign(G,{running:true,hp:100,opHp:100,ammo:w.mag,reloading:0,lastShot:0,firing:false,recoil:0,flash:0,hurt:0,shake:0,zoom:1,marker:0,markerHead:false,floats:[],parts:[],tracers:[],phase:'count',phaseT:0,shield:0,lock:false,msgUntil:0,incoming:[],rockets:[],dmgDirs:[],crack:null,blastT:0,mv:0,_pF:null});
+function initRun(){setTimeout(zSpiel,0);$('obj').style.display='none';setTimeout(updNet,0);document.body.classList.add('ingame');G.exposed=false;G.seeing=null;setTimeout(updVis,0);$('tgt').className='';const w=WEAPONS[S.weapon];Object.assign(G,{running:true,hp:100,opHp:100,ammo:w.mag,reloading:0,lastShot:0,firing:false,recoil:0,flash:0,hurt:0,shake:0,zoom:1,marker:0,markerHead:false,floats:[],parts:[],tracers:[],phase:'count',phaseT:0,shield:0,lock:false,msgUntil:0,incoming:[],rockets:[],dmgDirs:[],crack:null,blastT:0,mv:0,_pF:null});
   $('wName').textContent=w.name+' · '+w.type;$('ammoM').textContent=w.mag;keepAwake(true);viewReset();R3.ok&&R3.setWeapon(S.weapon);G.pF=null;G.angV=0;G.lockT=0;
   {const gy=useGyro()||S.mode==='duel',h=[gy?'Handy bewegen = zielen':'Wischen = umsehen',CFG.fire==='auto'?'Fadenkreuz aufs Ziel = automatisch Feuer':CFG.fire==='tap'?'Tippen = schießen':'Feuer-Knopf = schießen',CFG.reload==='tilt'&&useGyro()?'kurz nach unten kippen = nachladen':CFG.reload==='button'?'Nachlade-Knopf':'leeres Magazin lädt automatisch nach'];
    if(w.scope)h.push(CFG.zoom==='steady'&&useGyro()?'ruhig halten = Zoom':'Zoom-Knopf');if(ORDER.filter(unlocked).length>1)h.push(CFG.switch==='swipe'&&(useGyro()||S.mode==='duel')?'seitlich wischen = Waffe wechseln':'Waffen-Knopf = wechseln');if(S.mode==='duel')h.push('getroffen wird nur, wer sich zeigt');if(S.mode==='team')h.push(CFG.help==='shake'&&gyroOK?'schütteln = Hilfe rufen':'Hilfe-Knopf');$('hint').textContent=h.join(' · ')}
@@ -3497,7 +3531,7 @@ pa=vColor.rgb;
 }
 
 /* Test-Zugang (für Entwickler) */
-window.BS={SCR,VR,fit,insets,virt,onOri,camPitch,camYaw,vidMap,trackScreen,detSrc,PX,PY,applyHud,hudGet,HUDS:()=>HUDS,openHudE,useSkill,useStreak,STAT:()=>STAT,claimTask,claimPass,claimAch,taskList,passTier,addPass,renderTasks,renderLoad,LO:()=>LO,setCamo,addWX,wLevel,WX:()=>WX,ballPx,ballOn,camBasis,setZoom,show,shoot,endGame,lightState,onKill,surrender,focal,CAMO:()=>CAMO,WEAPONS,renderMenu,attOn,buyAtt,toggleAtt,mCfg,startMission,openMBrief,renderOps,renderUpg,buyUpg,upgCost,MP:()=>MP,gems:()=>GEMS,addGems,UPG:()=>UPG,npcHitTest,missionCheck,w2s,npcWorld,nextZoom,SP:()=>SP,lvCfg,startStory,openBrief,storyWin,STORY,coins:()=>COINS,own:()=>OWN,addCoins,renderShop,audio:()=>({ac:!!AC,state:AC&&AC.state,out:!!OUT,fx:typeof FX}),unlock:()=>unlockAudio(),addXP,switchWeapon,XP:()=>XP,SB:()=>SB,SHOTS:()=>SHOTS,CFG:()=>CFG,setCfg,R3,fake:(fn,host)=>{isHost=host;conn={open:true,send:fn,close(){},on(){}}},startTeam,_aim:d=>{virt.yaw=d.yaw;virt.pitch=d.pitch},S,G,feed:feedDetections,tracks:()=>tracks,onNet,startSolo,startDuel,endGame,setModel:m=>{model=m}};
+window.BS={Z,zTag,zSpiel,zWahl,SCR,VR,fit,insets,virt,onOri,camPitch,camYaw,vidMap,trackScreen,detSrc,PX,PY,applyHud,hudGet,HUDS:()=>HUDS,openHudE,useSkill,useStreak,STAT:()=>STAT,claimTask,claimPass,claimAch,taskList,passTier,addPass,renderTasks,renderLoad,LO:()=>LO,setCamo,addWX,wLevel,WX:()=>WX,ballPx,ballOn,camBasis,setZoom,show,shoot,endGame,lightState,onKill,surrender,focal,CAMO:()=>CAMO,WEAPONS,renderMenu,attOn,buyAtt,toggleAtt,mCfg,startMission,openMBrief,renderOps,renderUpg,buyUpg,upgCost,MP:()=>MP,gems:()=>GEMS,addGems,UPG:()=>UPG,npcHitTest,missionCheck,w2s,npcWorld,nextZoom,SP:()=>SP,lvCfg,startStory,openBrief,storyWin,STORY,coins:()=>COINS,own:()=>OWN,addCoins,renderShop,audio:()=>({ac:!!AC,state:AC&&AC.state,out:!!OUT,fx:typeof FX}),unlock:()=>unlockAudio(),addXP,switchWeapon,XP:()=>XP,SB:()=>SB,SHOTS:()=>SHOTS,CFG:()=>CFG,setCfg,R3,fake:(fn,host)=>{isHost=host;conn={open:true,send:fn,close(){},on(){}}},startTeam,_aim:d=>{virt.yaw=d.yaw;virt.pitch=d.pitch},S,G,feed:feedDetections,tracks:()=>tracks,onNet,startSolo,startDuel,endGame,setModel:m=>{model=m}};
 }
 </script>
 </body>

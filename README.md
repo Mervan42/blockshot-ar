@@ -73,3 +73,7 @@ npx cap open android  # Android Studio
 npx cap open ios      # Xcode (nur am Mac, Apple-Entwicklerkonto zum Installieren)
 ```
 App-ID: `de.clickpeak.blockshot` · Querformat · Kamera- und Bewegungs-Berechtigung sind eingetragen.
+
+## Freiwillige anonyme Zählung
+
+Vorbereitet, aber abgeschaltet. Einschalten: in `index.html` bei `ZAEHL_CODE` den Kontonamen von goatcounter.com eintragen, in `datenschutz.html` beim Abschnitt `zaehlung` das Wort `hidden` entfernen und dort „Kurz gesagt“ anpassen, `sw.js`-Version erhöhen. Gezählt wird nur nach „Ja“, ohne Kennung (`zSend()`, `zSpiel()`).
