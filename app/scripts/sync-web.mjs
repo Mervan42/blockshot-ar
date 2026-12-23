@@ -35,7 +35,9 @@ for (const f of ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) {
 // Datenschutz-Seite, Schriften und (falls vorhanden) KI-Modell mitnehmen
 import { cpSync } from 'node:fs';
 copyFileSync(join(root, 'datenschutz.html'), join(www, 'datenschutz.html'));
+copyFileSync(join(root, 'lizenzen.html'), join(www, 'lizenzen.html'));
 cpSync(join(root, 'fonts'), join(www, 'fonts'), { recursive: true });
+cpSync(join(root, 'audio'), join(www, 'audio'), { recursive: true });
 if (existsSync(join(root, 'models'))) cpSync(join(root, 'models'), join(www, 'models'), { recursive: true });
 else console.warn('Hinweis: KI-Modell fehlt lokal (node scripts/fetch-model.mjs) – die App lädt es dann beim ersten Duell aus dem Netz.');
 

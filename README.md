@@ -12,6 +12,15 @@ AR-Laser-Tag und Drohnen-Shooter fürs Handy, komplett im Browser.
 - **Waffen-Stufen und Tarnungen:** Jede Waffe steigt durch Benutzen bis Stufe 20 und schaltet dabei Tarnungen frei (Wald bis Diamant), Rubin und Obsidian über den Einsatzpass. Waffe im Menü und in der Werkstatt mit dem Finger drehbar.
 - **Ballistik:** Scharfschützengewehre in Einsätzen mit Wind und Geschossfall, Entfernungs- und Windanzeige im Zielfernrohr. Beim Atemanhalten (auf Leicht immer) zeigt ein Kreis den Einschlagpunkt. Kugelkamera beim letzten Treffer (abschaltbar).
 - **Klügere Gegner und Verkehr:** Verbrecher wechseln die Stellung, ducken sich bei knappen Schüssen, der letzte einer Bande kann sich ergeben. Häuser halten Schüsse auf. Autos halten an Ampeln und Abstand, Passanten warten an der Ampel, fliehen oder kauern sich hin.
+- **Fotorealistische Figuren:** Zehn verschiedene Passanten und Verbrecher mit echter Kleidung, Haaren und Gesichtern (Microsoft Rocketbox, MIT), Jacken in Missionsfarben, Mützen, Hüte, Rucksäcke, Westen. Sie atmen, schauen sich um und laufen mit natürlicher Schulterdrehung.
+- **Echte Materialien und Straßenleben:** Ziegel, Beton, Putz und Asphalt aus Fotos (Poly Haven, CC0), spiegelnde Fenster, Ladenzeilen mit beleuchteten Schaufenstern und Markisen, Parkbuchten, Zebrastreifen, Bänke, Pflanzkübel, Hydranten, Pfützen bei Regen. Neue Autos mit Fugen, Felgen, Lack und Kennzeichen.
+- **Echte Hände:** Taktische Handschuhe und Ärmel mit Faltenwurf, Finger am Griff, die linke Hand wechselt beim Nachladen das Magazin. Waffen mit abgeriebenen Kanten und feinen Kratzern.
+- **Acht neue Waffen (25 insgesamt):** Kauz (Bullpup), Specht (Reihenfeuer-Pistole), Nashorn (Doppelflinte), Kranich (leichter Scharfschütze) sowie im Shop Keiler (Unterhebelgewehr), Glutwind (Flammenwerfer), Polarlicht (Laser) und Komet (Schienenkanone).
+- **3D-Hangar als Startseite und Shop:** Der eigene Soldat hält die gewählte Waffe (drehen: wischen, anlegen: antippen). Im Shop dreht sich die Waffe auf dem Sockel, mit ehrlichem Vergleich zur eigenen Waffe. Keine Zufallskisten, kein Zeitdruck.
+- **Musik und Aufnahmen:** Musik für Menü, Einsatz und Kampf, echte Schussaufnahmen, Straßenlärm, Vögel, Wind (alle CC0, siehe `audio/QUELLEN.md`). Eigener Musik-Regler.
+- **Knöpfe selbst einstellen:** Jeden Knopf verschieben, vergrößern, einfärben, durchsichtig machen oder ausblenden, drei Speicherplätze.
+- **Wetter:** Regen, Gewitter, Nebel, Sandsturm und Wolken, automatisch oder fest wählbar.
+- **Bildrate:** Teile werden zusammengefasst, was hinter dem Spieler liegt, wird nicht gezeichnet, Schatten werden nur jedes zweite Bild erneuert, Schärfe passt sich an. Nach einem Speicher-Abbruch startet das Spiel eine Grafikstufe niedriger.
 - **Neues Menü:** Oben Stufe, Münzen, Diamanten und Einstellungen. Links „Deine Waffe“ mit 3D-Bild, Werten und Aufsätzen, rechts getrennt Einzelspieler (Story, Einsätze, Drohnen-Jagd) und Mehrspieler (Duell, Team) mit Fortschritt, unten Shop, Werkstatt, Waffen und Einstellungen.
 - **Aufsätze für jede Waffe (Münzen):** Schalldämpfer (leiser, kaum Mündungsfeuer, Fehlschüsse alarmieren in Einsätzen niemanden, -5 % Schaden), Rotpunkt-Visier (Zoom 2,8×, genauer beim Zielen), Laser (genauer ohne Zoom, roter Punkt), Griff (weniger Rückstoß, +15 % Präzision), großes Magazin (+50 % Schuss, langsamer nachladen). Sichtbar an der 3D-Waffe, jederzeit an- und abbaubar.
 - **Werkstatt:** Jede Waffe in Schaden, Präzision, Magazin, Nachladen und Zoom bis Stufe 10 verbessern – Stufen 1–6 mit Münzen, ab Stufe 7 zusätzlich mit Diamanten.
@@ -26,10 +35,10 @@ AR-Laser-Tag und Drohnen-Shooter fürs Handy, komplett im Browser.
 - **Schwierigkeit in 4 Stufen:** Leicht, Normal, Schwer, Extrem – in den Einstellungen und direkt in der Story. Schwer und Extrem: mehr und stärker gepanzerte Drohnen, schnelleres Zielen, mehr Treffer und Schaden, weniger Zeit – dafür bis zu doppelte Münzen. Abzeichen pro Level für die höchste geschaffte Stufe.
 - **Story-Waffen:** Fuchs (Maschinenpistole), Tiger (Kampfgewehr mit Holz), Pfeil (Armbrust), Faust (Panzerfaust) – als Leihwaffe testen, freischalten durch die Bosse der Staffeln 2, 4, 6 und 8. Funksprüche während der Einsätze, neues Ziel Raketenabwehr.
 - **Waffen-Oberflächen:** Cerakote mit Mikrokratzern, gebürsteter Stahl, Holzmaserung, Handschuh-Gewebe, eingravierte Beschriftungen, Licht passt sich an Kamera bzw. Kartensonne an.
-- **Waffen-Shop:** Münzen für Abschüsse, Wellen und Siege (plus 100 als Tagesbonus). Vier Spezialwaffen: Hammer (Auto-Schrotflinte, 900), Sturm (Minigun, 1500), Blitz (EMP-Gewehr mit Kettenblitz, 2000), Falke (Anti-Material-Gewehr .50 mit Durchschlag, 2600).
+- **Waffen-Shop:** Münzen für Abschüsse, Wellen und Siege (plus 100 als Tagesbonus). Acht Spezialwaffen, darunter: Hammer (Auto-Schrotflinte, 900), Sturm (Minigun, 1500), Blitz (EMP-Gewehr mit Kettenblitz, 2000), Falke (Anti-Material-Gewehr .50 mit Durchschlag, 2600).
 - **Drohnen-Angriffe:** Ziellaser mit schneller werdendem Piepen, Feuerstöße mit Leuchtspur und vorbeizischenden Kugeln, Trefferrichtung am Bildrand, Ausweichen durch schnelle Bewegung. Boss-Drohnen schießen Raketen, die man abschießen kann – sonst Bildschirm-Riss, Rauch und Ohrenpfeifen.
 
-Neun realistische 3D-Waffen (Pistole, Revolver, Maschinenpistole, Sturmgewehr, Kampfgewehr, Maschinengewehr, Schrotflinte, Scharfschützengewehr, Granatwerfer) mit Händen, Rückstoß, Hülsenauswurf und Nachladeanimation (three.js).
+25 realistische 3D-Waffen (darunter Pistole, Revolver, Maschinenpistole, Sturmgewehr, Kampfgewehr, Maschinengewehr, Schrotflinte, Scharfschützengewehr, Granatwerfer) mit Händen, Rückstoß, Hülsenauswurf und Nachladeanimation (three.js).
 
 **Steuerung ohne Knöpfe:** Handy bewegen = zielen · Fadenkreuz auf dem Ziel = automatisch Feuer · Handy kurz nach unten kippen = nachladen · Scharfschütze ruhig halten = Zoom · im Team schütteln = Hilfe rufen. Die Kamera läuft dauerhaft im Hintergrund, auch im Menü.
 
@@ -39,6 +48,8 @@ Neun realistische 3D-Waffen (Pistole, Revolver, Maschinenpistole, Sturmgewehr, K
 Für Duell und Team: ein Handy erstellt einen Raum, das andere scannt den QR-Code. Am besten beide im selben WLAN.
 
 Genutzte Bibliotheken (per CDN): three.js 0.187, TensorFlow.js 4.22 + COCO-SSD 2.2.3, PeerJS 1.5.5, qrcodejs 1.0.0.
+
+Herkunft und Lizenzen aller Modelle, Bilder und Klänge: `lizenzen.html`.
 
 ## Einstellungen & Datenschutz
 
