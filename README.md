@@ -53,7 +53,8 @@ Herkunft und Lizenzen aller Modelle, Bilder und Klänge: `lizenzen.html`.
 
 ## Einstellungen & Datenschutz
 
-- Startet und läuft immer im **Querformat** (App: fest gesperrt, Browser: Hinweis zum Drehen).
+- Läuft immer im **Querformat**, auch wenn das iPhone die Seite dreht oder die Ausrichtungssperre an ist: das Bild wird automatisch zurückgedreht (`fit()`).
+- Funktioniert im Sitzen und Liegen: auf der 3D-Karte bleibt der Horizont immer waagerecht, die Haltung beim Start zählt als „geradeaus“ (`viewRef()`).
 - **Steuerung einstellbar** (Menü › Steuerung): Feuern (automatisch / tippen / Knopf), Zielen (Handy bewegen / wischen), Nachladen (kippen / automatisch / Knopf), Zoom (ruhig halten / Knopf), Hilfe (schütteln / Knopf), Auto-Feuer-Verzögerung, Kipp- und Wisch-Empfindlichkeit, Lautstärke, Vibration, Linkshänder.
 - **Datenschutz:** Einwilligung beim ersten Start, Kamera wird nur einmal angefragt. Datenschutzerklärung: `datenschutz.html` (Anschrift und E-Mail noch ergänzen). Schriften und KI-Modell sind lokal eingebunden, keine Cookies, kein Tracking.
 

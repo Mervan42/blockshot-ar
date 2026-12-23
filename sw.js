@@ -1,5 +1,5 @@
 // Blockshot AR – Offline-Cache: Spiel + Bibliotheken bleiben nach dem ersten Start gespeichert
-const CACHE = 'blockshot-v20';
+const CACHE = 'blockshot-v21';
 const DATEN = 'blockshot-dateien-v1'; // Modelle, Bilder, Klänge: bleiben über Spiel-Updates hinweg gespeichert (Nummer erhöhen, wenn sich diese Dateien ändern)
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './datenschutz.html', './lizenzen.html', './fonts/rubik-latin-400-normal.woff2', './fonts/rubik-latin-600-normal.woff2', './fonts/rubik-latin-800-normal.woff2', './fonts/black-ops-one-latin-400-normal.woff2'];
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com|storage\.googleapis\.com|tfhub\.dev|www\.kaggle\.com)\//;
